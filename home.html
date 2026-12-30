@@ -44,7 +44,7 @@ nav button:active,nav button.tap{background:var(--ln);box-shadow:inset 0 3px 0 v
 .sub button:active,.sub button.tap{background:rgba(255,255,255,.22)}.tabs button:active,.tabs button.tap{background:var(--ln);border-color:var(--tx)}
 .b:active{filter:brightness(.82)}.fab:active{transform:scale(.93)}.kp button:active{background:var(--ln)}
 .pn{max-height:none;overflow:visible;margin-top:14px}.ph{position:static}
-</style></head><body>
+.sm.c4{grid-template-columns:repeat(4,1fr)}.sm.c4 b{font-size:13px}.top .nm{flex:1;text-align:left;padding-left:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn2{display:flex;align-items:center;font-size:15px;font-weight:600}</style></head><body>
 <div id="ld"></div>
 <div id="lg"><div><h2 style="margin-bottom:4px">💰 Money Manager</h2><p class="mu" style="margin-bottom:10px">Masuk dengan akun yang sama seperti iShop Kredit.</p>
 <label>Email</label><input id="le" type="email" autocomplete="username"><label>Kata sandi</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><p id="lx" class="e" style="margin-top:8px;font-size:13px"></p>
@@ -101,24 +101,36 @@ async function logout(){await sb.auth.signOut();S={acc:[],cats:[],tx:[]};$('#lg'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last&&Date.now()-last>6e4&&!$('#md').innerHTML)loadAll()});
 function bal(){const b={};S.acc.forEach(a=>b[a.id]=0);S.tx.forEach(t=>{if(!(t.acc in b))return;if(t.t=='i')b[t.acc]+=t.amt;else if(t.t=='e')b[t.acc]-=t.amt;else{b[t.acc]-=t.amt;if(t.to in b)b[t.to]+=t.amt}});return b}
 const sum=(l,t)=>l.filter(x=>x.t==t).reduce((s,x)=>s+x.amt,0);
-function mv(n){let[y,m]=ym.split('-').map(Number);if(T=='tx'&&V=='b'){y+=n}else{m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}}ym=y+'-'+String(m).padStart(2,'0');sd=null;draw()}
-function draw(){const[y,m]=ym.split('-'),yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.d.startsWith(yr?y:ym)),tt={tx:'',st:'Statistik',ac:'Aset',mo:'Lainnya'}[T];
- $('#hd').innerHTML=(T=='tx'||T=='st'?`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`:`<div class="top"><span>${tt}</span>${T=='ac'?'<button onclick="MN=!MN;draw()">⋮</button>':''}</div>${T=='ac'&&MN?`<div style="position:fixed;inset:0;z-index:8" onclick="MN=false;draw()"></div><div class="dm"><div onclick="mact('add')">Tambah</div><div onclick="mact('vis')">Tampilkan / Sembunyikan</div><div onclick="mact('del')">Hapus</div><div onclick="mact('ord')">Ubah urutan</div></div>`:''}`)+
-  (T=='tx'?`<div class="sub">${[['h','Harian'],['k','Kalender'],['b','Bulanan']].map(([k,l])=>`<button class="${V==k?'on':''}" onclick="V='${k}';draw()">${l}</button>`).join('')}</div><div class="sm"><div>Pendapatan<b class="i">${rp(sum(mt,'i'))}</b></div><div>Pengeluaran<b class="e">${rp(sum(mt,'e'))}</b></div><div>Total<b>${rp(sum(mt,'i')-sum(mt,'e'))}</b></div></div>`:'');
- $('#fb').style.display=T=='tx'?'block':'none';
+function mv(n){let[y,m]=ym.split('-').map(Number);if(T=='tx'&&(qa?AV=='b':V=='b')){y+=n}else{m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}}ym=y+'-'+String(m).padStart(2,'0');sd=null;draw()}
+const asum=()=>{const v=Object.values(bal()).map(Math.round);return{as:v.filter(x=>x>0).reduce((s,x)=>s+x,0),ht:v.filter(x=>x<0).reduce((s,x)=>s+x,0)}};
+const up=t=>t.t=='i'||t.to==qa;
+function acv(){const asc=S.tx.filter(t=>t.acc==qa||t.to==qa).sort((a,b)=>a.d.localeCompare(b.d)),bm={};let s=0;asc.forEach(t=>{s+=(up(t)?1:-1)*t.amt;bm[t.id]=s});return{asc,bm,s}}
+const agg=l=>({in:l.filter(up).reduce((s,t)=>s+t.amt,0),out:l.filter(t=>!up(t)).reduce((s,t)=>s+t.amt,0)});
+const endBal=(D,k)=>{let r=0;for(const t of D.asc){if(t.d.slice(0,k.length)<=k)r=D.bm[t.id];else break}return r};
+function draw(){const[y,m]=ym.split('-'),av=T=='tx'&&qa,yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.d.startsWith(yr?y:ym)),tt={tx:'',st:'Statistik',ac:'Aset',mo:'Lainnya'}[T];let h;
+ const mn=`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`;
+ if(av){const D=acv(),k=AV=='h'?ym:AV=='b'?y:'',g=agg(k?D.asc.filter(t=>t.d.startsWith(k)):D.asc),eb=endBal(D,k||'9999');
+  h=`<div class="top"><button onclick="back()">←</button><span class="nm">${esc(A(qa).nama)}</span>${AV=='y'?'':`<span class="mn2"><button onclick="mv(-1)">‹</button>${AV=='h'?BL[m-1].slice(0,3)+' '+y:y}<button onclick="mv(1)">›</button></span>`}</div><div class="sub">${[['h','Harian'],['b','Bulanan'],['y','Tahunan']].map(([x,l])=>`<button class="${AV==x?'on':''}" onclick="AV='${x}';draw()">${l}</button>`).join('')}</div><div class="sm c4"><div>Deposit<b class="i">${fmtN(g.in)}</b></div><div>Penarikan<b class="e">${fmtN(g.out)}</b></div><div>Total<b>${fmtN(g.in-g.out)}</b></div><div>Akumulasi saldo<b class="${eb<0?'e':eb>0?'i':''}">${fmtN(eb)}</b></div></div>`}
+ else if(T=='tx')h=mn+`<div class="sub">${[['h','Harian'],['k','Kalender'],['b','Bulanan']].map(([k,l])=>`<button class="${V==k?'on':''}" onclick="V='${k}';draw()">${l}</button>`).join('')}</div><div class="sm"><div>Pendapatan<b class="i">${rp(sum(mt,'i'))}</b></div><div>Pengeluaran<b class="e">${rp(sum(mt,'e'))}</b></div><div>Total<b>${rp(sum(mt,'i')-sum(mt,'e'))}</b></div></div>`;
+ else if(T=='st')h=mn;
+ else if(T=='ac'){const s=asum(),gn=[...new Set(S.acc.filter(a=>!a.h).map(a=>a.g))],ac=gn.length&&gn.every(n=>CG[n]);
+  h=`<div class="top"><span>Aset</span><button onclick="MN=!MN;draw()">⋮</button></div>${MN?`<div style="position:fixed;inset:0;z-index:8" onclick="MN=false;draw()"></div><div class="dm"><div onclick="mact('add')">Tambah</div><div onclick="mact('vis')">Tampilkan / Sembunyikan</div><div onclick="mact('del')">Hapus</div><div onclick="mact('ord')">Ubah urutan</div><div onclick="mact('col')">${ac?'Buka semua':'Tutup semua'}</div></div>`:''}<div class="sm"><div>Aset<b class="i">${rp(s.as)}</b></div><div>Hutang<b class="e">${rp(s.ht)}</b></div><div>Total<b>${rp(s.as+s.ht)}</b></div></div>`}
+ else h=`<div class="top"><span>${tt}</span></div>`;
+ $('#hd').innerHTML=h;$('#fb').style.display=T=='tx'?'block':'none';
  $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Aset'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="navTo('${k}')"><span>${ic}</span>${l}</button>`).join('');
- $('#mm').innerHTML=T=='tx'?(V=='h'?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
+ $('#mm').innerHTML=T=='tx'?(V=='h'||av?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
 function row(t,bm){const tt=t.t=='t',b=bm&&bm[t.id],dl=bm?(t.t=='i'||t.to==qa?1:-1)*t.amt:0,cls=bm?(dl>0?'i':'e'):t.t;
- return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="mu">Saldo ${rp(b)}</small>`:''}</div></div>`}
-function days(l,bm){const g={};l.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(t=>(g[t.d.slice(0,10)]??=[]).push(t));return Object.entries(g).map(([d,a])=>{const x=new Date(d+'T00:00');return `<div class="dh"><big>${x.getDate()}</big><span class="w">${HR[x.getDay()]}</span>${BL[x.getMonth()].slice(0,3)} ${x.getFullYear()}<span class="s"><span class="i">${sum(a,'i')?rp(sum(a,'i')):''}</span> <span class="e">${sum(a,'e')?rp(sum(a,'e')):''}</span></span></div>${a.map(x=>row(x,bm)).join('')}`}).join('')}
-function vH(mt){let bm=null,l=mt,hd='';
- if(qa){const asc=S.tx.filter(t=>t.acc==qa||t.to==qa).sort((a,b)=>a.d.localeCompare(b.d)),m={};let s=0;asc.forEach(t=>{s+=(t.t=='i'||t.to==qa?1:-1)*t.amt;m[t.id]=s});bm=m;l=asc.reverse();
-  hd=`<div class="p">Akun: <b>${esc(A(qa).nama)}</b> · Saldo akhir <b class="${s<0?'e':'i'}">${rp(s)}</b><button class="b g" style="float:right;padding:4px 10px;flex:none" onclick="back()">‹ Kembali</button><div class="mu">Semua transaksi, dengan saldo setelah tiap transaksi</div></div>`}
- return hd+(days(l,bm)||'<p class="mu p">Belum ada transaksi.</p>')}
+ return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="mu">(${fmtN(b)})</small>`:''}</div></div>`}
+function days(l,bm){const g={};l.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(t=>(g[t.d.slice(0,10)]??=[]).push(t));return Object.entries(g).map(([d,a])=>{const x=new Date(d+'T00:00'),si=bm?agg(a).in:sum(a,'i'),se=bm?agg(a).out:sum(a,'e');return `<div class="dh"><big>${x.getDate()}</big><span class="w">${HR[x.getDay()]}</span>${BL[x.getMonth()].slice(0,3)} ${x.getFullYear()}<span class="s"><span class="i">${si?rp(si):''}</span> <span class="e">${se?rp(se):''}</span></span></div>${a.map(x=>row(x,bm)).join('')}`}).join('')}
+function vH(mt){return qa?vAV():(days(mt)||'<p class="mu p">Belum ada transaksi.</p>')}
+function vAV(){const D=acv(),y=ym.slice(0,4);
+ if(AV=='h')return days(D.asc.filter(t=>t.d.startsWith(ym)).reverse(),D.bm)||'<p class="mu p">Belum ada transaksi.</p>';
+ const cy=+now().slice(0,4),fy=D.asc.length?+D.asc[0].d.slice(0,4):cy,rows=AV=='b'?Array.from({length:12},(_,i)=>[BL[i],y+'-'+String(i+1).padStart(2,'0'),0]):Array.from({length:Math.max(cy,fy)-fy+1},(_,i)=>{const n=String(Math.max(cy,fy)-i);return[n,n,1]});
+ return rows.map(([n,k,yy])=>{const g=agg(D.asc.filter(t=>t.d.startsWith(k)));return `<div class="r" onclick="${yy?`ym='${k}-12';AV='b'`:`ym='${k}';AV='h'`};draw()"><div class="c" style="width:90px;font-size:14px;color:var(--tx)">${n}</div><div class="m"><small class="i">${g.in?rp(g.in):''}</small> <small class="e">${g.out?rp(g.out):''}</small></div><div style="text-align:right"><span class="am">${rp(g.in-g.out)}</span><br><small class="mu">(${fmtN(endBal(D,k))})</small></div></div>`}).join('')}
 function vK(mt){const[y,m]=ym.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),g={};mt.forEach(t=>(g[+t.d.slice(8,10)]??=[]).push(t));
  let h='<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="hh">${x}</div>`).join('')+'<div style="border:0"></div>'.repeat(off);
  for(let d=1;d<=n;d++){const a=g[d]||[],i=sum(a,'i'),e=sum(a,'e');h+=`<div class="${sd==d?'sel':''}" onclick="sd=${d};draw()"><div class="n">${d}</div><div class="i">${i?sh(i):''}</div><div class="e">${e?sh(e):''}</div></div>`}
- return h+'</div>'+(sd?days(g[sd]||[])||'<p class="mu p">Tidak ada transaksi.</p>':'<p class="mu p">Ketuk tanggal untuk melihat transaksinya.</p>')}
+ return h+'</div>'+(sd?days(g[sd]||[])||'<p class="mu p">Tidak ada transaksi.</p>':'')}
 function vB(){const y=ym.slice(0,4);return Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),a=S.tx.filter(t=>t.d.startsWith(k));return `<div class="r" onclick="ym='${k}';V='h';draw()"><div class="c" style="font-size:14px;color:var(--tx)">${BL[i]}</div><div class="m"><small class="i">${rp(sum(a,'i'))}</small> <small class="e">${rp(sum(a,'e'))}</small></div><span class="am">${rp(sum(a,'i')-sum(a,'e'))}</span></div>`}).join('')}
 function vSt(mt){const l=mt.filter(t=>t.t==sType),tot=l.reduce((s,t)=>s+t.amt,0),g={};l.forEach(t=>{const n=C(t.cat);g[n]=(g[n]||0)+t.amt});const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);let acc=0;
  const cg=r.map(([n,v],k)=>{const s=acc/tot*100;acc+=v;return `${COL[k%10]} ${s}% ${acc/tot*100}%`}).join(',');
@@ -128,13 +140,12 @@ function vSt(mt){const l=mt.filter(t=>t.t==sType),tot=l.reduce((s,t)=>s+t.amt,0)
 let CG={};
 const accRow=a=>({id:a.id,nama:a.nama,grup:a.g,sembunyi:!!a.h,urut:a.o??0}),keep=f=>{const y=scrollY;f();scrollTo(0,y)};
 function vAc(){const b=bal(),g={};S.acc.forEach(a=>{if(!a.h||AM=='vis')(g[a.g]??=[]).push(a)});const v=Object.values(b).map(Math.round),as=v.filter(x=>x>0).reduce((s,x)=>s+x,0),ht=v.filter(x=>x<0).reduce((s,x)=>s+x,0);window._gn=Object.keys(g);
- const bn={vis:'Ketuk 👁 untuk menampilkan / menyembunyikan akun',del:'Ketuk 🗑 untuk menghapus akun',ord:'Ketuk ▲ ▼ untuk mengubah urutan akun'}[AM],
+ const bn={vis:'Tampilkan / Sembunyikan',del:'Hapus akun',ord:'Ubah urutan'}[AM],
  act=a=>AM=='vis'?`<button class="ic" onclick="event.stopPropagation();tgh('${a.id}')">${a.h?'🙈':'👁'}</button>`:AM=='del'?`<button class="ic" onclick="event.stopPropagation();dac('${a.id}')">🗑</button>`:AM=='ord'?`<button class="ic" onclick="event.stopPropagation();mvo('${a.id}',-1)">▲</button><button class="ic" onclick="event.stopPropagation();mvo('${a.id}',1)">▼</button>`:'';
- return `<div class="sm" style="grid-template-columns:repeat(3,1fr)"><div>Aset<b class="i">${rp(as)}</b></div><div>Hutang<b class="e">${rp(ht)}</b></div><div>Total<b>${rp(as+ht)}</b></div></div>`+
- (AM?`<div class="p" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mu">${bn}</span><button class="b" style="flex:none;padding:6px 14px" onclick="AM=null;draw()">Selesai</button></div>`:'')+
- Object.entries(g).map(([n,l],i)=>`<div class="gh" onclick="tg(${i})" style="cursor:pointer"><span>${CG[n]?'▸':'▾'} ${esc(n)}</span><span>${rp(l.reduce((s,a)=>s+b[a.id],0))}</span></div>${CG[n]?'':l.map(a=>`<div class="r ${a.h?'dim':''}" onclick="${AM?'':`goAcc('${a.id}')`}"><div class="m"><div>${esc(a.nama)}</div></div><span class="am ${Math.round(b[a.id])==0?'z':b[a.id]<0?'e':'i'}">${rp(b[a.id])}</span>${act(a)}</div>`).join('')}`).join('')+'<p class="mu p">Ketuk nama grup untuk melipat/membuka. Ketuk akun untuk melihat transaksi dan saldo akhirnya. Menu ⋮ di kanan atas untuk tambah, sembunyikan, hapus, atau ubah urutan.</p>'}
+ return (AM?`<div class="p" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mu">${bn}</span><button class="b" style="flex:none;padding:6px 14px" onclick="AM=null;draw()">Selesai</button></div>`:'')+
+ Object.entries(g).map(([n,l],i)=>`<div class="gh" onclick="tg(${i})" style="cursor:pointer"><span>${CG[n]?'▸':'▾'} ${esc(n)}</span><span>${rp(l.reduce((s,a)=>s+b[a.id],0))}</span></div>${CG[n]?'':l.map(a=>`<div class="r ${a.h?'dim':''}" onclick="${AM?'':`goAcc('${a.id}')`}"><div class="m"><div>${esc(a.nama)}</div></div><span class="am ${Math.round(b[a.id])==0?'z':b[a.id]<0?'e':'i'}">${rp(b[a.id])}</span>${act(a)}</div>`).join('')}`).join('')}
 const tg=i=>{const n=_gn[i];CG[n]=!CG[n];keep(draw)};
-function mact(k){MN=false;if(k=='add'){_k='a';_direct=true;me()}else{AM=AM==k?null:k;draw()}}
+function mact(k){MN=false;if(k=='add'){_k='a';_direct=true;me()}else if(k=='col'){const gn=[...new Set(S.acc.filter(a=>!a.h).map(a=>a.g))],all=gn.every(n=>CG[n]);gn.forEach(n=>CG[n]=!all);draw()}else{AM=AM==k?null:k;draw()}}
 async function tgh(id){const a=S.acc.find(x=>x.id==id);a.h=!a.h;const{error}=await sb.from('mm_akun').upsert(accRow(a));if(error){a.h=!a.h;await note('Gagal menyimpan: '+error.message)}keep(draw)}
 async function dac(id){const a=S.acc.find(x=>x.id==id);if(S.tx.some(t=>t.acc==id||t.to==id))return note('Akun "'+a.nama+'" masih punya transaksi, jadi tidak bisa dihapus. Gunakan Tampilkan / Sembunyikan.');
  if(!await ask('Hapus akun','"'+a.nama+'" akan dihapus. Lanjutkan?','Hapus',1))return;const{error}=await sb.from('mm_akun').delete().eq('id',id);if(error)return note('Gagal hapus: '+error.message);S.acc=S.acc.filter(x=>x.id!=id);keep(draw)}
@@ -156,7 +167,7 @@ async function imp(f){if(!f)return;if(!await ask('Impor data','Semua data di sin
  for(let i=0;i<tx.length;i+=500){msg(`⏳ Mengunggah ${Math.min(i+500,tx.length)}/${tx.length}...`);await ck(sb.from('mm_trx').insert(tx.slice(i,i+500)))}
  await loadAll();msg('✅ Impor selesai',3000)}catch(e){msg('❌ Gagal impor: '+(e.message||e),8000)}}
 // ── Form (tambah / edit / salin): baris isian + panel pilihan di bawah (bisa diminimalkan)
-let _pt='tx',_pv='h',_ps=0,_p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
+let AV='h',_pt='tx',_pv='h',_ps=0,_p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
 const dlg=h=>{$('#dlg').innerHTML=`<div class="mod" style="z-index:40;align-items:center"><div style="width:calc(100% - 40px);max-width:340px;border-radius:14px">${h}</div></div>`};
 const note=m=>new Promise(ok=>{window._dk=()=>{$('#dlg').innerHTML='';ok()};dlg(`<p style="margin:2px 0 14px;white-space:pre-line">${esc(m)}</p><div class="btns"><button class="b" onclick="_dk()">OK</button></div>`)});
 const ask=(ti,m,y,danger)=>new Promise(ok=>{window._da=v=>{$('#dlg').innerHTML='';ok(v)};dlg(`<b>${esc(ti)}</b><p class="mu" style="margin:8px 0 4px">${esc(m)}</p><div class="btns" style="flex-direction:column"><button class="b" ${danger?'style="background:var(--ex)"':''} onclick="_da(true)">${esc(y)}</button><button class="b g" onclick="_da(false)">Batal</button></div>`)});
@@ -165,7 +176,7 @@ const hap=()=>{if(!HAP)return;if(navigator.vibrate)navigator.vibrate(12);else{co
 const lastAcc=()=>{let a='';try{a=localStorage.getItem('mm_la')||''}catch(e){}return S.acc.some(x=>x.id==a)?a:''};
 const first=t=>({f:t=='t'?'acc':'cat',o:-1});
 function openForm(id,copy){if(!S.acc.length)return note('Belum ada akun. Buka Lainnya → Kelola akun untuk menambah akun, atau impor file Realbyte.');
- const o=S.tx.find(x=>x.id==id),f=o?{...o}:{t:'e',d:now(),amt:'',acc:lastAcc(),n:''};if(copy){f.id=null;f.d=now()}window._f=f;_p=o?null:first(f.t);push('form');fm()}
+ const o=S.tx.find(x=>x.id==id),f=o?{...o}:{t:'e',d:now(),amt:'',acc:qa||lastAcc(),n:''};if(copy){f.id=null;f.d=now()}window._f=f;_p=o?null:first(f.t);push('form');fm()}
 const rd=()=>{const g=i=>$(i)?.value;if(g('#fd'))_f.d=g('#fd');if($('#fn'))_f.n=g('#fn')};
 const LY=[];let pend=0;
 const push=n=>{LY.push(n);history.pushState({l:LY.length},'')};
@@ -174,7 +185,7 @@ const closeF=()=>back(),fmtN=n=>Number(n).toLocaleString('id-ID');
 function undo(n){if(n=='form'){_p=null;$('#md').innerHTML=''}else if(n=='mgr'){if(_back){_back=false;fm()}else $('#md').innerHTML=''}else if(n=='me'){if(_direct){_direct=false;$('#md').innerHTML=''}else ml()}else if(n=='acc'){qa=null;T=_pt;V=_pv;draw();scrollTo(0,_ps)}}
 addEventListener('popstate',e=>{pend=Math.max(0,pend-1);const l=(e.state&&e.state.l)||0;while(LY.length>l)undo(LY.pop())});
 try{history.replaceState({l:0},'')}catch(e){}
-function goAcc(id){if(!qa){_pt=T;_pv=V;_ps=scrollY;push('acc')}qa=id;T='tx';V='h';draw()}
+function goAcc(id){if(!qa){_pt=T;_pv=V;_ps=scrollY;AV='h';push('acc')}qa=id;T='tx';V='h';draw()}
 function navTo(k){if(qa){_pt=k;_ps=0;back();return}T=k;draw()}
 function grps(){const f=_f,m={};if(_p.f=='cat')S.cats.filter(c=>c.t==f.t).forEach(c=>(m[c.nama.split(' › ')[0]]??=[]).push(c));
  else S.acc.filter(a=>!a.h||a.id==f.acc||a.id==f.to).forEach(a=>(m[a.g]??=[]).push(a));return Object.entries(m).map(([n,it])=>({n,it}))}
