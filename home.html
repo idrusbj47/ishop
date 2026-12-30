@@ -34,7 +34,7 @@ label{display:block;font-size:12px;color:var(--mu);margin:10px 0 0}
 <div id="lg"><div><h2 style="margin-bottom:4px">💰 Money Manager</h2><p class="mu" style="margin-bottom:10px">Masuk dengan akun yang sama seperti iShop Kredit.</p>
 <label>Email</label><input id="le" type="email" autocomplete="username"><label>Kata sandi</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><p id="lx" class="e" style="margin-top:8px;font-size:13px"></p>
 <div class="btns"><button class="b" onclick="login()">Masuk</button></div></div></div>
-<header id="hd"></header><main id="mm"></main><button class="fab" id="fb" onclick="form()">+</button><nav id="nv"></nav><div id="md"></div>
+<header id="hd"></header><main id="mm"></main><button class="fab" id="fb" onclick="openForm()">+</button><nav id="nv"></nav><div id="md"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const IS_MOBILE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -93,7 +93,7 @@ function draw(){const[y,m]=ym.split('-'),yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.
  $('#fb').style.display=T=='tx'?'block':'none';
  $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Akun'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';draw()"><span>${ic}</span>${l}</button>`).join('');
  $('#mm').innerHTML=T=='tx'?(V=='h'?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
-function row(t){const tt=t.t=='t';return `<div class="r" onclick="form('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><span class="am ${t.t}">${rp(t.amt)}</span></div>`}
+function row(t){const tt=t.t=='t';return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><span class="am ${t.t}">${rp(t.amt)}</span></div>`}
 function days(l){const g={};l.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(t=>(g[t.d.slice(0,10)]??=[]).push(t));return Object.entries(g).map(([d,a])=>{const x=new Date(d+'T00:00');return `<div class="dh"><big>${x.getDate()}</big><span class="w">${HR[x.getDay()]}</span>${BL[x.getMonth()].slice(0,3)} ${x.getFullYear()}<span class="s"><span class="i">${sum(a,'i')?rp(sum(a,'i')):''}</span> <span class="e">${sum(a,'e')?rp(sum(a,'e')):''}</span></span></div>${a.map(row).join('')}`}).join('')}
 function vH(mt){const l=qa?S.tx.filter(t=>t.acc==qa||t.to==qa):mt;return(qa?`<div class="p">Akun: <b>${esc(A(qa).nama)}</b> (semua bulan) <button class="b g" style="float:right;padding:4px 10px;flex:none" onclick="qa=null;draw()">✕</button></div>`:'')+(days(l)||'<p class="mu p">Belum ada transaksi.</p>')}
 function vK(mt){const[y,m]=ym.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),g={};mt.forEach(t=>(g[+t.d.slice(8,10)]??=[]).push(t));
@@ -111,6 +111,7 @@ function vAc(){const b=bal(),g={};S.acc.forEach(a=>{if(Math.round(b[a.id]))(g[a.
  Object.entries(g).map(([n,l])=>`<div class="gh"><span>${esc(n)}</span><span>${rp(l.reduce((s,a)=>s+b[a.id],0))}</span></div>${l.map(a=>`<div class="r" onclick="qa='${a.id}';T='tx';V='h';draw()"><div class="m"><div>${esc(a.nama)}</div></div><span class="am ${b[a.id]<0?'e':'i'}">${rp(b[a.id])}</span></div>`).join('')}`).join('')+'<p class="mu p">Akun bersaldo nol disembunyikan. Ketuk akun untuk melihat transaksinya.</p>'}
 async function vMoMail(){const{data}=await sb.auth.getUser();const e=$('#em');if(e)e.textContent=data.user?.email||''}
 function vMo(){vMoMail();return `<div class="p"><b>Akun login</b><p class="mu" id="em">…</p><div class="btns"><a class="b g" href="index.html" style="text-decoration:none;text-align:center">⌂ Menu</a><button class="b g" onclick="loadAll()">⟳ Muat ulang</button><button class="b d" onclick="logout()">Keluar</button></div></div>
+ <div class="p"><b>Pengaturan</b><div class="btns"><button class="b g" onclick="mgr('a')">🏦 Kelola akun</button><button class="b g" onclick="mgr('c')">🏷️ Kelola kategori</button></div></div>
  <div class="p"><b>Impor dari Realbyte</b><p class="mu" style="margin:6px 0">Pilih file .mmbak terbaru. <b>Semua data di sini akan diganti</b> dengan isi file itu. Perlu internet.</p><input type="file" accept=".mmbak" onchange="imp(this.files[0])"></div>
  <div class="p mu">${S.tx.length.toLocaleString('id-ID')} transaksi · ${S.acc.length} akun · ${S.cats.length} kategori</div>`}
 async function imp(f){if(!f||!confirm('Ganti SEMUA data dengan isi file ini?'))return;try{msg('⏳ Membaca file...');
@@ -124,7 +125,7 @@ async function imp(f){if(!f||!confirm('Ganti SEMUA data dengan isi file ini?'))r
  for(let i=0;i<tx.length;i+=500){msg(`⏳ Mengunggah ${Math.min(i+500,tx.length)}/${tx.length}...`);await ck(sb.from('mm_trx').insert(tx.slice(i,i+500)))}
  await loadAll();msg('✅ Impor selesai',3000)}catch(e){msg('❌ Gagal impor: '+(e.message||e),8000)}}
 // ── Form (tambah / edit / salin)
-function form(id,copy){const o=S.tx.find(x=>x.id==id),f=o?{...o}:{t:'e',d:now(),amt:'',acc:S.acc.find(a=>!a.h)?.id,n:''};if(copy){f.id=null;f.d=now()}window._f=f;fm()}
+function openForm(id,copy){if(!S.acc.length)return alert('Belum ada akun. Buka Lainnya → Kelola akun untuk menambah akun, atau impor file Realbyte.');const o=S.tx.find(x=>x.id==id),f=o?{...o}:{t:'e',d:now(),amt:'',acc:S.acc.find(a=>!a.h)?.id,n:''};if(copy){f.id=null;f.d=now()}window._f=f;fm()}
 const rd=()=>{const g=i=>$(i)?.value;_f.d=g('#fd')||_f.d;_f.acc=g('#fa')||_f.acc;_f.amt=g('#fj');_f.n=g('#fn')??'';if($('#fc'))_f.cat=$('#fc').value;if($('#ft'))_f.to=$('#ft').value};
 function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),opt=(l,v)=>l.map(a=>`<option value="${a.id}" ${a.id==v?'selected':''}>${esc(a.nama)}${a.g?' · '+esc(a.g):''}</option>`).join(''),vis=S.acc.filter(a=>!a.h||a.id==f.acc||a.id==f.to);
  $('#md').innerHTML=`<div class="mod" onclick="if(event.target==this)this.remove()"><div><div class="seg">${[['i','Pendapatan'],['e','Pengeluaran'],['t','Transfer']].map(([k,l])=>`<button class="${f.t==k?'on '+k:''}" onclick="rd();_f.t='${k}';_f.cat=null;fm()">${l}</button>`).join('')}</div>
@@ -132,11 +133,30 @@ function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),opt=(l,v)=>l.map(a=>`
  ${f.t=='t'?`<label>Ke</label><select id="ft">${opt(vis,f.to||vis.find(a=>a.id!=f.acc)?.id)}</select>`:`<label>Kategori</label><select id="fc"><option value="">— pilih —</option>${opt(S.cats.filter(c=>c.t==f.t),f.cat)}</select>`}
  <label>Jumlah (Rp)</label><input type="number" inputmode="numeric" id="fj" value="${f.amt}"><label>Catatan</label><input id="fn" value="${esc(f.n)}">
  <div class="btns"><button class="b" onclick="sv()">Simpan</button>${ed?'':'<button class="b g" onclick="sv(1)">Lanjutkan</button>'}</div>
- ${ed?`<div class="btns"><button class="b g" onclick="rd();form('${f.id}',1)">Salin</button><button class="b d" onclick="del()">Hapus</button></div>`:''}</div></div>`}
+ ${ed?`<div class="btns"><button class="b g" onclick="rd();openForm('${f.id}',1)">Salin</button><button class="b d" onclick="del()">Hapus</button></div>`:''}</div></div>`}
 async function sv(more){rd();const f=_f;if(!(+f.amt>0))return alert('Isi jumlah');if(f.t=='t'&&(!f.to||f.to==f.acc))return alert('Pilih akun tujuan yang berbeda');if(f.t!='t'&&!f.cat)return alert('Pilih kategori');
  const r={id:f.id||crypto.randomUUID(),d:f.d,t:f.t,amt:+f.amt,acc:f.acc,to:f.to,cat:f.cat,n:f.n},{error}=await sb.from('mm_trx').upsert(toRow(r));if(error)return alert('Gagal simpan: '+error.message);
  const i=S.tx.findIndex(x=>x.id==r.id);i<0?S.tx.push(r):S.tx[i]=r;ym=r.d.slice(0,7);qa=null;
  if(more){_f={t:f.t,d:f.d,amt:'',acc:f.acc,n:''};draw();fm()}else{$('#md').innerHTML='';draw()}}
 async function del(){if(!confirm('Hapus transaksi ini?'))return;const{error}=await sb.from('mm_trx').delete().eq('id',_f.id);if(error)return alert('Gagal hapus: '+error.message);S.tx=S.tx.filter(x=>x.id!=_f.id);$('#md').innerHTML='';draw()}
+// ── Kelola akun & kategori
+let _k='a',_ct='e',_x={};
+function mgr(k){_k=k;ml()}
+function ml(){const ac=_k=='a',l=ac?S.acc:S.cats.filter(c=>c.t==_ct);
+ $('#md').innerHTML=`<div class="mod" onclick="if(event.target==this)this.remove()"><div><b>${ac?'Kelola akun':'Kelola kategori'}</b>${ac?'':`<div class="seg" style="margin:8px 0"><button class="${_ct=='e'?'on e':''}" onclick="_ct='e';ml()">Pengeluaran</button><button class="${_ct=='i'?'on i':''}" onclick="_ct='i';ml()">Pendapatan</button></div>`}
+ <div style="margin:8px -14px">${l.map(x=>`<div class="r" onclick="me('${x.id}')"><div class="m"><div>${esc(x.nama)}</div>${ac?`<small>${esc(x.g)}${x.h?' · disembunyikan':''}</small>`:''}</div><span class="mu">Ubah ›</span></div>`).join('')||'<p class="mu p">Belum ada.</p>'}</div>
+ <div class="btns"><button class="b" onclick="me()">+ Tambah</button><button class="b g" onclick="$('#md').innerHTML=''">Tutup</button></div></div></div>`}
+function me(id){const ac=_k=='a',x=(ac?S.acc:S.cats).find(y=>y.id==id)||{};_x={...x};
+ $('#md').innerHTML=`<div class="mod" onclick="if(event.target==this)this.remove()"><div><b>${id?'Ubah':'Tambah'} ${ac?'akun':'kategori'}</b><label>Nama</label><input id="xn" value="${esc(x.nama)}">
+ ${ac?`<label>Grup</label><input id="xg" list="gl" value="${esc(x.g||'')}" placeholder="mis. Tabungan, Cash"><datalist id="gl">${[...new Set(S.acc.map(a=>a.g))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="xh" style="width:auto" ${x.h?'checked':''}> Sembunyikan dari pilihan akun</label>`:''}
+ <div class="btns"><button class="b" onclick="mse()">Simpan</button><button class="b g" onclick="ml()">Batal</button>${id?'<button class="b d" onclick="mde()">Hapus</button>':''}</div></div></div>`}
+async function mse(){const ac=_k=='a',n=$('#xn').value.trim();if(!n)return alert('Isi nama');const isNew=!_x.id,id=_x.id||crypto.randomUUID();let obj,row;
+ if(ac){obj={id,nama:n,g:$('#xg').value.trim()||'Lainnya',h:$('#xh').checked};row={id,nama:n,grup:obj.g,sembunyi:obj.h,urut:isNew?S.acc.length:undefined}}
+ else{obj={id,nama:n,t:_x.t||_ct};row={id,nama:n,tipe:obj.t,urut:isNew?S.cats.length:undefined}}
+ const{error}=await sb.from(ac?'mm_akun':'mm_kategori').upsert(row);if(error)return alert('Gagal simpan: '+error.message);
+ const L=ac?S.acc:S.cats,i=L.findIndex(y=>y.id==id);i<0?L.push(obj):L[i]=obj;ml();draw()}
+async function mde(){const ac=_k=='a',id=_x.id;if(S.tx.some(t=>t.acc==id||t.to==id||t.cat==id))return alert(ac?'Akun ini masih punya transaksi, jadi tidak bisa dihapus. Pilih "Sembunyikan" saja.':'Kategori ini masih dipakai transaksi, jadi tidak bisa dihapus.');
+ if(!confirm('Hapus '+_x.nama+'?'))return;const{error}=await sb.from(ac?'mm_akun':'mm_kategori').delete().eq('id',id);if(error)return alert('Gagal hapus: '+error.message);
+ if(ac)S.acc=S.acc.filter(y=>y.id!=id);else S.cats=S.cats.filter(y=>y.id!=id);ml();draw()}
 boot();
 </script></body></html>
