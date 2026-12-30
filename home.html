@@ -94,7 +94,7 @@ async function loadAll(){msg('⏳ Memuat data...');try{
  const[a,k,c]=await Promise.all([sb.from('mm_akun').select('*').order('urut'),sb.from('mm_kategori').select('*').order('urut'),sb.from('mm_trx').select('id',{count:'exact',head:true})]);
  if(a.error||k.error||c.error)throw(a.error||k.error||c.error);
  S.acc=a.data.map(x=>({id:x.id,nama:x.nama,g:x.grup||'Lainnya',h:x.sembunyi,o:x.urut}));S.cats=k.data.map(x=>({id:x.id,nama:x.nama,t:x.tipe}));
- S.tx=(await page('mm_trx','tgl',c.count)).map(mapT);last=Date.now();msg('');draw()}catch(e){msg('❌ '+(e.message||e)+(/relation|schema/i.test(e.message||'')?' — jalankan mm.sql di Supabase dulu':''),6000)}}
+ S.tx=(await page('mm_trx','tgl',c.count)).map(mapT);last=Date.now();msg('');draw()}catch(e){msg('❌ '+(e.message||e)+(/relation|schema/i.test(e.message||'')?' — jalankan supabase-setup.sql di Supabase dulu':''),6000)}}
 async function boot(){const{data}=await sb.auth.getSession();if(data.session){$('#lg').style.display='none';await loadAll()}else{$('#lg').style.display='flex';draw()}}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(error){$('#lx').textContent='❌ Email atau kata sandi salah';return}$('#lg').style.display='none';loadAll()}
 async function logout(){await sb.auth.signOut();S={acc:[],cats:[],tx:[]};$('#lg').style.display='flex'}
@@ -105,12 +105,13 @@ function mv(n){let[y,m]=ym.split('-').map(Number);if(T=='tx'&&(qa?AV=='b':V=='b'
 const asum=()=>{const v=Object.values(bal()).map(Math.round);return{as:v.filter(x=>x>0).reduce((s,x)=>s+x,0),ht:v.filter(x=>x<0).reduce((s,x)=>s+x,0)}};
 const up=t=>t.t=='i'||t.to==qa;
 function acv(){const asc=S.tx.filter(t=>t.acc==qa||t.to==qa).sort((a,b)=>a.d.localeCompare(b.d)),bm={};let s=0;asc.forEach(t=>{s+=(up(t)?1:-1)*t.amt;bm[t.id]=s});return{asc,bm,s}}
+const sg=n=>n<0?'e':n>0?'i':'z';
 const agg=l=>({in:l.filter(up).reduce((s,t)=>s+t.amt,0),out:l.filter(t=>!up(t)).reduce((s,t)=>s+t.amt,0)});
 const endBal=(D,k)=>{let r=0;for(const t of D.asc){if(t.d.slice(0,k.length)<=k)r=D.bm[t.id];else break}return r};
 function draw(){const[y,m]=ym.split('-'),av=T=='tx'&&qa,yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.d.startsWith(yr?y:ym)),tt={tx:'',st:'Statistik',ac:'Aset',mo:'Lainnya'}[T];let h;
  const mn=`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`;
  if(av){const D=acv(),k=AV=='h'?ym:AV=='b'?y:'',g=agg(k?D.asc.filter(t=>t.d.startsWith(k)):D.asc),eb=endBal(D,k||'9999');
-  h=`<div class="top"><button onclick="back()">←</button><span class="nm">${esc(A(qa).nama)}</span>${AV=='y'?'':`<span class="mn2"><button onclick="mv(-1)">‹</button>${AV=='h'?BL[m-1].slice(0,3)+' '+y:y}<button onclick="mv(1)">›</button></span>`}</div><div class="sub">${[['h','Harian'],['b','Bulanan'],['y','Tahunan']].map(([x,l])=>`<button class="${AV==x?'on':''}" onclick="AV='${x}';draw()">${l}</button>`).join('')}</div><div class="sm c4"><div>Deposit<b class="i">${fmtN(g.in)}</b></div><div>Penarikan<b class="e">${fmtN(g.out)}</b></div><div>Total<b>${fmtN(g.in-g.out)}</b></div><div>Akumulasi saldo<b class="${eb<0?'e':eb>0?'i':''}">${fmtN(eb)}</b></div></div>`}
+  h=`<div class="top"><button onclick="back()">←</button><span class="nm">${esc(A(qa).nama)}</span>${AV=='y'?'':`<span class="mn2"><button onclick="mv(-1)">‹</button>${AV=='h'?BL[m-1].slice(0,3)+' '+y:y}<button onclick="mv(1)">›</button></span>`}</div><div class="sub">${[['h','Harian'],['b','Bulanan'],['y','Tahunan']].map(([x,l])=>`<button class="${AV==x?'on':''}" onclick="AV='${x}';draw()">${l}</button>`).join('')}</div><div class="sm c4"><div>Deposit<b class="i">${fmtN(g.in)}</b></div><div>Penarikan<b class="e">${fmtN(g.out)}</b></div><div>Total<b class="${sg(g.in-g.out)}">${fmtN(g.in-g.out)}</b></div><div>Akumulasi saldo<b class="${eb<0?'e':eb>0?'i':''}">${fmtN(eb)}</b></div></div>`}
  else if(T=='tx')h=mn+`<div class="sub">${[['h','Harian'],['k','Kalender'],['b','Bulanan']].map(([k,l])=>`<button class="${V==k?'on':''}" onclick="V='${k}';draw()">${l}</button>`).join('')}</div><div class="sm"><div>Pendapatan<b class="i">${rp(sum(mt,'i'))}</b></div><div>Pengeluaran<b class="e">${rp(sum(mt,'e'))}</b></div><div>Total<b>${rp(sum(mt,'i')-sum(mt,'e'))}</b></div></div>`;
  else if(T=='st')h=mn;
  else if(T=='ac'){const s=asum(),gn=[...new Set(S.acc.filter(a=>!a.h).map(a=>a.g))],ac=gn.length&&gn.every(n=>CG[n]);
@@ -120,18 +121,24 @@ function draw(){const[y,m]=ym.split('-'),av=T=='tx'&&qa,yr=T=='tx'&&V=='b',mt=S.
  $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Aset'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="navTo('${k}')"><span>${ic}</span>${l}</button>`).join('');
  $('#mm').innerHTML=T=='tx'?(V=='h'||av?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
 function row(t,bm){const tt=t.t=='t',b=bm&&bm[t.id],dl=bm?(t.t=='i'||t.to==qa?1:-1)*t.amt:0,cls=bm?(dl>0?'i':'e'):t.t;
- return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="mu">(${fmtN(b)})</small>`:''}</div></div>`}
+ return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="${sg(b)}">(${fmtN(b)})</small>`:''}</div></div>`}
 function days(l,bm){const g={};l.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(t=>(g[t.d.slice(0,10)]??=[]).push(t));return Object.entries(g).map(([d,a])=>{const x=new Date(d+'T00:00'),si=bm?agg(a).in:sum(a,'i'),se=bm?agg(a).out:sum(a,'e');return `<div class="dh"><big>${x.getDate()}</big><span class="w">${HR[x.getDay()]}</span>${BL[x.getMonth()].slice(0,3)} ${x.getFullYear()}<span class="s"><span class="i">${si?rp(si):''}</span> <span class="e">${se?rp(se):''}</span></span></div>${a.map(x=>row(x,bm)).join('')}`}).join('')}
 function vH(mt){return qa?vAV():(days(mt)||'<p class="mu p">Belum ada transaksi.</p>')}
+const short=n=>(n<0?'-':'')+sh(Math.abs(n));
+function chart(D){const[y,m]=ym.split('-').map(Number),M=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(y,m-6+i,1)),k=d.toISOString().slice(0,7);return{k,l:BL[d.getUTCMonth()].slice(0,3),b:endBal(D,k),...agg(D.asc.filter(t=>t.d.startsWith(k)))}});
+ const x=i=>30+i*60,txt=(i,yy,s,c)=>`<text x="${x(i)}" y="${yy}" text-anchor="middle" font-size="10" fill="${c}">${s}</text>`,col=n=>n<0?'var(--ex)':n>0?'var(--in)':'var(--mu)';
+ const hi=Math.max(0,...M.map(v=>v.b)),lo=Math.min(0,...M.map(v=>v.b)),py=v=>20+(hi-v)/((hi-lo)||1)*120,mx=Math.max(1,...M.map(v=>Math.max(v.in,v.out))),bar=(i,v,dx,c)=>`<rect x="${x(i)+dx}" y="${110-v/mx*100}" width="14" height="${v/mx*100}" fill="${c}"/>`;
+ return `<div class="p"><b>Saldo 6 bulan</b><svg viewBox="0 0 360 180" width="100%" role="img" aria-label="Grafik saldo"><line x1="0" x2="360" y1="${py(0)}" y2="${py(0)}" stroke="var(--ln)"/><polyline fill="none" stroke="var(--mu)" stroke-width="2" points="${M.map((v,i)=>x(i)+','+py(v.b)).join(' ')}"/>${M.map((v,i)=>`<circle cx="${x(i)}" cy="${py(v.b)}" r="4" fill="${col(v.b)}"/>`+txt(i,py(v.b)-8,short(v.b),col(v.b))+txt(i,172,v.l,'var(--mu)')).join('')}</svg></div>
+ <div class="p"><b>Deposit <span class="i">■</span> dan penarikan <span class="e">■</span></b><svg viewBox="0 0 360 155" width="100%" role="img" aria-label="Grafik deposit dan penarikan"><line x1="0" x2="360" y1="110" y2="110" stroke="var(--ln)"/>${M.map((v,i)=>bar(i,v.in,-15,'var(--in)')+bar(i,v.out,1,'var(--ex)')+txt(i,124,v.l,'var(--mu)')+txt(i,138,short(v.in),'var(--in)')+txt(i,151,short(v.out),'var(--ex)')).join('')}</svg></div>`}
 function vAV(){const D=acv(),y=ym.slice(0,4);
- if(AV=='h')return days(D.asc.filter(t=>t.d.startsWith(ym)).reverse(),D.bm)||'<p class="mu p">Belum ada transaksi.</p>';
+ if(AV=='h')return `<div style="padding:8px 12px;text-align:right"><button class="b g" style="padding:6px 14px" onclick="GR=!GR;draw()">${GR?'☰ Daftar':'📈 Grafik'}</button></div>`+(GR?chart(D):days(D.asc.filter(t=>t.d.startsWith(ym)).reverse(),D.bm)||'<p class="mu p">Belum ada transaksi.</p>');
  const cy=+now().slice(0,4),fy=D.asc.length?+D.asc[0].d.slice(0,4):cy,rows=AV=='b'?Array.from({length:12},(_,i)=>[BL[i],y+'-'+String(i+1).padStart(2,'0'),0]):Array.from({length:Math.max(cy,fy)-fy+1},(_,i)=>{const n=String(Math.max(cy,fy)-i);return[n,n,1]});
- return rows.map(([n,k,yy])=>{const g=agg(D.asc.filter(t=>t.d.startsWith(k)));return `<div class="r" onclick="${yy?`ym='${k}-12';AV='b'`:`ym='${k}';AV='h'`};draw()"><div class="c" style="width:90px;font-size:14px;color:var(--tx)">${n}</div><div class="m"><small class="i">${g.in?rp(g.in):''}</small> <small class="e">${g.out?rp(g.out):''}</small></div><div style="text-align:right"><span class="am">${rp(g.in-g.out)}</span><br><small class="mu">(${fmtN(endBal(D,k))})</small></div></div>`}).join('')}
+ return rows.map(([n,k,yy])=>{const g=agg(D.asc.filter(t=>t.d.startsWith(k)));return `<div class="r" onclick="${yy?`ym='${k}-12';AV='b'`:`ym='${k}';AV='h'`};draw()"><div class="c" style="width:90px;font-size:14px;color:var(--tx)">${n}</div><div class="m"><small class="i">${g.in?rp(g.in):''}</small> <small class="e">${g.out?rp(g.out):''}</small></div><div style="text-align:right"><span class="am ${sg(g.in-g.out)}">${rp(g.in-g.out)}</span><br><small class="${sg(endBal(D,k))}">(${fmtN(endBal(D,k))})</small></div></div>`}).join('')}
 function vK(mt){const[y,m]=ym.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),g={};mt.forEach(t=>(g[+t.d.slice(8,10)]??=[]).push(t));
  let h='<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="hh">${x}</div>`).join('')+'<div style="border:0"></div>'.repeat(off);
  for(let d=1;d<=n;d++){const a=g[d]||[],i=sum(a,'i'),e=sum(a,'e');h+=`<div class="${sd==d?'sel':''}" onclick="sd=${d};draw()"><div class="n">${d}</div><div class="i">${i?sh(i):''}</div><div class="e">${e?sh(e):''}</div></div>`}
  return h+'</div>'+(sd?days(g[sd]||[])||'<p class="mu p">Tidak ada transaksi.</p>':'')}
-function vB(){const y=ym.slice(0,4);return Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),a=S.tx.filter(t=>t.d.startsWith(k));return `<div class="r" onclick="ym='${k}';V='h';draw()"><div class="c" style="font-size:14px;color:var(--tx)">${BL[i]}</div><div class="m"><small class="i">${rp(sum(a,'i'))}</small> <small class="e">${rp(sum(a,'e'))}</small></div><span class="am">${rp(sum(a,'i')-sum(a,'e'))}</span></div>`}).join('')}
+function vB(){const y=ym.slice(0,4);return Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),a=S.tx.filter(t=>t.d.startsWith(k));return `<div class="r" onclick="ym='${k}';V='h';draw()"><div class="c" style="font-size:14px;color:var(--tx)">${BL[i]}</div><div class="m"><small class="i">${rp(sum(a,'i'))}</small> <small class="e">${rp(sum(a,'e'))}</small></div><span class="am ${sg(sum(a,'i')-sum(a,'e'))}">${rp(sum(a,'i')-sum(a,'e'))}</span></div>`}).join('')}
 function vSt(mt){const l=mt.filter(t=>t.t==sType),tot=l.reduce((s,t)=>s+t.amt,0),g={};l.forEach(t=>{const n=C(t.cat);g[n]=(g[n]||0)+t.amt});const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);let acc=0;
  const cg=r.map(([n,v],k)=>{const s=acc/tot*100;acc+=v;return `${COL[k%10]} ${s}% ${acc/tot*100}%`}).join(',');
  return `<div class="p"><div class="seg"><button class="${sType=='e'?'on e':''}" onclick="sType='e';draw()">Pengeluaran</button><button class="${sType=='i'?'on i':''}" onclick="sType='i';draw()">Pendapatan</button></div>
@@ -154,20 +161,64 @@ async function mvo(id,d){const a=S.acc.find(x=>x.id==id),gm=S.acc.filter(x=>x.g=
 async function vMoMail(){const{data}=await sb.auth.getUser();const e=$('#em');if(e)e.textContent=data.user?.email||''}
 function vMo(){vMoMail();return `<div class="p"><b>Akun login</b><p class="mu" id="em">…</p><div class="btns"><a class="b g" href="index.html" style="text-decoration:none;text-align:center">⌂ Menu</a><button class="b g" onclick="loadAll()">⟳ Muat ulang</button><button class="b d" onclick="logout()">Keluar</button></div></div>
  <div class="p"><b>Pengaturan</b><div class="btns"><button class="b g" onclick="mgr('a')">🏦 Kelola akun</button><button class="b g" onclick="mgr('c')">🏷️ Kelola kategori</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" style="width:auto;margin:0" ${HAP?'checked':''} onchange="HAP=this.checked;try{localStorage.setItem('mm_hap',HAP?'1':'0')}catch(e){};hap()"> Getar saat mengetik nominal</label></div>
- <div class="p"><b>Impor dari Realbyte</b><p class="mu" style="margin:6px 0">Pilih file .mmbak terbaru. <b>Semua data di sini akan diganti</b> dengan isi file itu. Perlu internet.</p><input type="file" accept=".mmbak" onchange="imp(this.files[0])"></div>
+ <div class="p"><b>Impor dari Realbyte</b><p class="mu" style="margin:6px 0">Pilih file .mmbak. Setelah itu pilih <b>Gabungkan</b> atau <b>Ganti semua</b>. Perlu internet.</p><input type="file" accept=".mmbak" onchange="imp(this.files[0]);this.value=''"></div>
+ <div class="p"><b>Backup</b><p class="mu" style="margin-top:6px">.mmbak untuk dipulihkan lewat Impor di aplikasi ini. CSV untuk Excel. JSON untuk arsip.</p><div class="btns"><button class="b g" onclick="bk('mmbak')">.mmbak</button><button class="b g" onclick="bk('csv')">CSV</button><button class="b g" onclick="bk('json')">JSON</button></div></div>
  <div class="p mu">${S.tx.length.toLocaleString('id-ID')} transaksi · ${S.acc.length} akun · ${S.cats.length} kategori</div>`}
-async function imp(f){if(!f)return;if(!await ask('Impor data','Semua data di sini akan diganti dengan isi file ini. Lanjutkan?','Ganti semua',1))return;try{msg('⏳ Membaca file...');
- if(!window.initSqlJs)await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js';s.onload=ok;s.onerror=()=>er('gagal memuat pembaca file');document.head.appendChild(s)});
- const SQL=await initSqlJs({locateFile:x=>'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'+x}),R=convert(new SQL.Database(new Uint8Array(await f.arrayBuffer()))),id=()=>crypto.randomUUID(),am={},cm={};
- const ak=R.acc.map((a,i)=>({id:am[a.id]=id(),nama:a.name,grup:a.g,urut:i,sembunyi:!!a.h})),kt=R.cats.map((c,i)=>({id:cm[c.t+c.id]=id(),nama:c.name,tipe:c.t,urut:i}));
- const tx=R.tx.map(t=>({id:id(),tgl:t.d,tipe:t.t,jumlah:t.amt,akun_id:am[t.acc],ke_akun_id:t.to?am[t.to]:null,kategori_id:t.t=='t'?null:cm[t.t+t.cat]||null,catatan:t.n}));
- const ck=async(p)=>{const r=await p;if(r.error)throw r.error};
- msg('⏳ Menghapus data lama...');await ck(sb.from('mm_trx').delete().not('id','is',null));await ck(sb.from('mm_akun').delete().not('id','is',null));await ck(sb.from('mm_kategori').delete().not('id','is',null));
- await ck(sb.from('mm_akun').insert(ak));await ck(sb.from('mm_kategori').insert(kt));
- for(let i=0;i<tx.length;i+=500){msg(`⏳ Mengunggah ${Math.min(i+500,tx.length)}/${tx.length}...`);await ck(sb.from('mm_trx').insert(tx.slice(i,i+500)))}
- await loadAll();msg('✅ Impor selesai',3000)}catch(e){msg('❌ Gagal impor: '+(e.message||e),8000)}}
+const loadScript=()=>window.initSqlJs?Promise.resolve():new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js';s.onload=ok;s.onerror=()=>er('gagal memuat pembaca file');document.head.appendChild(s)});
+const getSQL=async()=>{await loadScript();return initSqlJs({locateFile:x=>'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'+x})};
+const uid=()=>crypto.randomUUID(),low=s=>String(s||'').trim().toLowerCase();
+// Susun baris yang perlu ditambahkan. merge=true: pakai akun/kategori yang sudah ada dan lewati transaksi kembar
+function plan(R,merge){const am={},cm={},ak=[],kt=[],used=new Set();let o=merge?Math.max(-1,...S.acc.map(a=>a.o||0))+1:0,ko=merge?S.cats.length:0;
+ const free=f=>merge&&S.acc.find(x=>!used.has(x.id)&&f(x));
+ R.acc.forEach(a=>{const x=free(x=>low(x.nama)==low(a.name)&&low(x.g)==low(a.g))||free(x=>low(x.nama)==low(a.name));
+  if(x){used.add(x.id);am[a.id]=x.id}else ak.push({id:am[a.id]=uid(),nama:a.name,grup:a.g,urut:o++,sembunyi:!!a.h})});
+ R.cats.forEach(c=>{const x=merge&&S.cats.find(x=>x.t==c.t&&low(x.nama)==low(c.name));if(x)cm[c.t+c.id]=x.id;else kt.push({id:cm[c.t+c.id]=uid(),nama:c.name,tipe:c.t,urut:ko++})});
+ const key=(d,t,amt,acc,to)=>[d,t,+amt,acc,t=='t'?to:''].join('|'),have={};
+ if(merge)S.tx.forEach(t=>{const k=key(t.d,t.t,t.amt,t.acc,t.to);have[k]=(have[k]||0)+1});
+ const tx=[];let skip=0;
+ R.tx.forEach(t=>{const acc=am[t.acc],to=t.t=='t'?am[t.to]:null,k=key(t.d,t.t,t.amt,acc,to);
+  if(have[k]>0){have[k]--;skip++;return}
+  tx.push({id:uid(),tgl:t.d,tipe:t.t,jumlah:t.amt,akun_id:acc,ke_akun_id:to,kategori_id:t.t=='t'?null:cm[t.t+t.cat]||null,catatan:t.n})});
+ return{ak,kt,tx,skip}}
+const ck=async p=>{const r=await p;if(r.error)throw r.error};
+const delIds=async(tbl,ids)=>{for(let i=0;i<ids.length;i+=100){msg(`⏳ Membersihkan ${Math.min(i+100,ids.length)}/${ids.length}...`);await ck(sb.from(tbl).delete().in('id',ids.slice(i,i+100)))}};
+const chooseImp=()=>new Promise(ok=>{window._da=v=>{$('#dlg').innerHTML='';ok(v)};dlg(`<b>Impor data</b><p class="mu" style="margin:8px 0 4px"><b>Gabungkan</b>: data di sini tetap, hanya yang belum ada yang ditambahkan. Transaksi yang pernah diubah atau dihapus di sini bisa masuk lagi.<br><br><b>Ganti</b>: semua data di sini diganti isi file.</p><div class="btns" style="flex-direction:column"><button class="b" onclick="_da('gabung')">Gabungkan</button><button class="b" style="background:var(--ex)" onclick="_da('ganti')">Ganti semua</button><button class="b g" onclick="_da(null)">Batal</button></div>`)});
+async function imp(f){if(!f)return;const mode=await chooseImp();if(!mode)return;const done={mm_trx:[],mm_akun:[],mm_kategori:[]};let saved=false;try{msg('⏳ Membaca file...');
+ const SQL=await getSQL(),R=convert(new SQL.Database(new Uint8Array(await f.arrayBuffer())));
+ last=0;await loadAll();if(!last)throw new Error('data lama gagal dimuat, coba lagi');
+ const old={mm_trx:S.tx.map(x=>x.id),mm_akun:S.acc.map(x=>x.id),mm_kategori:S.cats.map(x=>x.id)},P=plan(R,mode=='gabung');
+ const add=async(tbl,rows)=>{for(let i=0;i<rows.length;i+=500){const part=rows.slice(i,i+500);if(tbl=='mm_trx')msg(`⏳ Mengunggah ${i+part.length}/${rows.length}...`);done[tbl].push(...part.map(x=>x.id));await ck(sb.from(tbl).insert(part))}};
+ await add('mm_akun',P.ak);await add('mm_kategori',P.kt);await add('mm_trx',P.tx);saved=true;
+ // data lama baru dihapus setelah data baru tersimpan semua
+ if(mode=='ganti')for(const t in old)await delIds(t,old[t]);
+ await loadAll();msg('');await note(mode=='gabung'?`Selesai digabung.\nTransaksi baru: ${P.tx.length}\nSudah ada (dilewati): ${P.skip}\nAkun baru: ${P.ak.length}`:`Impor selesai: ${P.tx.length} transaksi.`)}
+ catch(e){const m=e.message||e;if(!saved){try{for(const t in done)await delIds(t,done[t])}catch(x){}}await loadAll();msg('');
+  await note(saved?'Data baru sudah masuk, tapi data lama belum terhapus semua ('+m+'). Ulangi impor dengan "Ganti semua".':'Gagal impor: '+m+'\nData lama tidak dihapus. Cek daftar transaksi sebelum mengulang.')}}
+
+// ── Backup
+function save(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const fname=x=>'money-manager-'+now().slice(0,10)+'.'+x;
+function csv(){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+ const rows=[['Tanggal','Jenis','Akun','Akun tujuan','Kategori','Jumlah','Catatan']].concat(S.tx.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d.replace('T',' '),{i:'Pendapatan',e:'Pengeluaran',t:'Transfer'}[t.t],A(t.acc).nama,t.t=='t'?A(t.to).nama:'',t.t=='t'?'':C(t.cat),t.amt,t.n]));
+ return '\ufeff'+rows.map(r=>r.map((v,i)=>i==5&&typeof v=='number'?v:q(v)).join(',')).join('\r\n')}
+// .mmbak berisi tabel yang dibaca aplikasi ini (bukan salinan penuh format Realbyte)
+function makeDb(SQL){const db=new SQL.Database();db.run(`create table ZASSETGROUP(ZUID text,ZASSETGROUPNAME text,ZORDER int,ZISDEL int);
+create table ZASSET(ZUID text,ZNICNAME text,ZGROUPUID text,ZISDEL int,ZORDER int);
+create table ZCATEGORY(ZUID text,ZPUID text,ZNAME text,ZDOTYPE int,ZORDER int);
+create table ZINOUTCOME(ZUID text,ZDO_TYPE text,ZISDEL int,ZDATE real,ZTXDATESTR text,ZASSETUID text,ZTOASSETUID text,ZCATEGORYUID text,ZAMOUNT real,ZCONTENT text,ZMEMO text);begin`);
+ const gs=[...new Set(S.acc.map(a=>a.g))];gs.forEach((g,i)=>db.run('insert into ZASSETGROUP values(?,?,?,0)',['g'+i,g,i]));
+ S.acc.forEach((a,i)=>db.run('insert into ZASSET values(?,?,?,?,?)',[a.id,a.nama,'g'+gs.indexOf(a.g),a.h?3:0,i]));
+ S.cats.forEach((c,i)=>db.run("insert into ZCATEGORY values(?,'0',?,?,?)",[c.id,c.nama,c.t=='e'?1:0,i]));
+ S.tx.forEach(t=>db.run('insert into ZINOUTCOME values(?,?,0,?,?,?,?,?,?,?,null)',[t.id,{i:'0',e:'1',t:'3'}[t.t],Date.parse(t.d+':00+07:00')/1000-978307200,t.d.slice(0,10),t.acc,t.to||null,t.cat||null,t.amt,t.n]));
+ db.run('commit');return db}
+async function bk(k){if(!last)return note('Data belum dimuat.');try{
+ if(k=='csv')save(fname('csv'),csv(),'text/csv;charset=utf-8');
+ else if(k=='json')save(fname('json'),JSON.stringify({dibuat:now(),akun:S.acc,kategori:S.cats,transaksi:S.tx}),'application/json');
+ else{msg('⏳ Membuat backup...');const db=makeDb(await getSQL());save(fname('mmbak'),db.export(),'application/octet-stream');db.close();msg('')}}
+ catch(e){msg('');note('Gagal backup: '+(e.message||e))}}
+
 // ── Form (tambah / edit / salin): baris isian + panel pilihan di bawah (bisa diminimalkan)
-let AV='h',_pt='tx',_pv='h',_ps=0,_p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
+let GR=false,AV='h',_pt='tx',_pv='h',_ps=0,_p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
 const dlg=h=>{$('#dlg').innerHTML=`<div class="mod" style="z-index:40;align-items:center"><div style="width:calc(100% - 40px);max-width:340px;border-radius:14px">${h}</div></div>`};
 const note=m=>new Promise(ok=>{window._dk=()=>{$('#dlg').innerHTML='';ok()};dlg(`<p style="margin:2px 0 14px;white-space:pre-line">${esc(m)}</p><div class="btns"><button class="b" onclick="_dk()">OK</button></div>`)});
 const ask=(ti,m,y,danger)=>new Promise(ok=>{window._da=v=>{$('#dlg').innerHTML='';ok(v)};dlg(`<b>${esc(ti)}</b><p class="mu" style="margin:8px 0 4px">${esc(m)}</p><div class="btns" style="flex-direction:column"><button class="b" ${danger?'style="background:var(--ex)"':''} onclick="_da(true)">${esc(y)}</button><button class="b g" onclick="_da(false)">Batal</button></div>`)});
