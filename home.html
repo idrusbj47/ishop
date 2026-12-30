@@ -37,7 +37,14 @@ label{display:block;font-size:12px;color:var(--mu);margin:10px 0 0}
 .ab{display:flex;gap:6px;padding:8px 14px;background:var(--bg)}
 .pn{background:var(--cd);max-height:52vh;overflow:auto;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}.ph{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--ln);color:var(--mu);position:sticky;top:0;z-index:1}.ph button{background:none;border:0;font-size:20px;color:var(--tx);padding:0 8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr)}.gc{padding:16px 6px;text-align:center;border:.5px solid var(--ln);font-size:14px;cursor:pointer}.gc small{display:block;color:var(--mu);line-height:1}.gc.sl,.gi.sl{color:var(--in);font-weight:600}.gl{background:var(--bg)}.gi{padding:14px 20px;border-bottom:1px solid var(--ln);cursor:pointer}
-.gi small{color:var(--mu);font-weight:400}.kp{display:grid;grid-template-columns:repeat(4,1fr)}.kp button{padding:17px 0;font:inherit;font-size:20px;border:.5px solid var(--ln);background:var(--cd);color:var(--tx)}.kp .w2{grid-column:span 2}.kp .ok{background:var(--hd);color:#fff;font-size:16px}.fb .ab{padding-top:16px;background:none}.ic{background:none;border:0;font-size:20px;padding:6px 10px;color:var(--mu)}.dim{opacity:.5}.z{color:var(--mu)}.dm{position:absolute;right:6px;top:100%;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9;min-width:220px}.dm div{padding:15px 20px;font-size:15px;cursor:pointer}.dm div+div{border-top:1px solid var(--ln)}</style></head><body>
+.gi small{color:var(--mu);font-weight:400}.kp{display:grid;grid-template-columns:repeat(4,1fr)}.kp button{padding:17px 0;font:inherit;font-size:20px;border:.5px solid var(--ln);background:var(--cd);color:var(--tx)}.kp .w2{grid-column:span 2}.kp .ok{background:var(--hd);color:#fff;font-size:16px}.fb .ab{padding-top:16px;background:none}.ic{background:none;border:0;font-size:20px;padding:6px 10px;color:var(--mu)}.dim{opacity:.5}.z{color:var(--mu)}.dm{position:absolute;right:6px;top:100%;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9;min-width:220px}.dm div{padding:15px 20px;font-size:15px;cursor:pointer}.dm div+div{border-top:1px solid var(--ln)}:is(button,.r,.gc,.gi,.gh,.fr,.dm div){-webkit-tap-highlight-color:transparent}
+.r,.gc,.gi,.gh,.fr,nav button,.sub button,.dm div,.tabs button{transition:background .12s,box-shadow .12s}
+.r:active,.r.tap,.gc:active,.gc.tap,.gi:active,.gi.tap,.gh:active,.gh.tap,.dm div:active,.dm div.tap,.fr[onclick]:active,.fr.tap{background:var(--ln)!important;box-shadow:inset 3px 0 0 var(--hd)}
+nav button:active,nav button.tap{background:var(--ln);box-shadow:inset 0 3px 0 var(--hd)}
+.sub button:active,.sub button.tap{background:rgba(255,255,255,.22)}.tabs button:active,.tabs button.tap{background:var(--ln);border-color:var(--tx)}
+.b:active{filter:brightness(.82)}.fab:active{transform:scale(.93)}.kp button:active{background:var(--ln)}
+.pn{max-height:none;overflow:visible;margin-top:14px}.ph{position:static}
+</style></head><body>
 <div id="ld"></div>
 <div id="lg"><div><h2 style="margin-bottom:4px">💰 Money Manager</h2><p class="mu" style="margin-bottom:10px">Masuk dengan akun yang sama seperti iShop Kredit.</p>
 <label>Email</label><input id="le" type="email" autocomplete="username"><label>Kata sandi</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><p id="lx" class="e" style="margin-top:8px;font-size:13px"></p>
@@ -99,14 +106,14 @@ function draw(){const[y,m]=ym.split('-'),yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.
  $('#hd').innerHTML=(T=='tx'||T=='st'?`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`:`<div class="top"><span>${tt}</span>${T=='ac'?'<button onclick="MN=!MN;draw()">⋮</button>':''}</div>${T=='ac'&&MN?`<div style="position:fixed;inset:0;z-index:8" onclick="MN=false;draw()"></div><div class="dm"><div onclick="mact('add')">Tambah</div><div onclick="mact('vis')">Tampilkan / Sembunyikan</div><div onclick="mact('del')">Hapus</div><div onclick="mact('ord')">Ubah urutan</div></div>`:''}`)+
   (T=='tx'?`<div class="sub">${[['h','Harian'],['k','Kalender'],['b','Bulanan']].map(([k,l])=>`<button class="${V==k?'on':''}" onclick="V='${k}';draw()">${l}</button>`).join('')}</div><div class="sm"><div>Pendapatan<b class="i">${rp(sum(mt,'i'))}</b></div><div>Pengeluaran<b class="e">${rp(sum(mt,'e'))}</b></div><div>Total<b>${rp(sum(mt,'i')-sum(mt,'e'))}</b></div></div>`:'');
  $('#fb').style.display=T=='tx'?'block':'none';
- $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Aset'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';draw()"><span>${ic}</span>${l}</button>`).join('');
+ $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Aset'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="navTo('${k}')"><span>${ic}</span>${l}</button>`).join('');
  $('#mm').innerHTML=T=='tx'?(V=='h'?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
 function row(t,bm){const tt=t.t=='t',b=bm&&bm[t.id],dl=bm?(t.t=='i'||t.to==qa?1:-1)*t.amt:0,cls=bm?(dl>0?'i':'e'):t.t;
  return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="mu">Saldo ${rp(b)}</small>`:''}</div></div>`}
 function days(l,bm){const g={};l.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(t=>(g[t.d.slice(0,10)]??=[]).push(t));return Object.entries(g).map(([d,a])=>{const x=new Date(d+'T00:00');return `<div class="dh"><big>${x.getDate()}</big><span class="w">${HR[x.getDay()]}</span>${BL[x.getMonth()].slice(0,3)} ${x.getFullYear()}<span class="s"><span class="i">${sum(a,'i')?rp(sum(a,'i')):''}</span> <span class="e">${sum(a,'e')?rp(sum(a,'e')):''}</span></span></div>${a.map(x=>row(x,bm)).join('')}`}).join('')}
 function vH(mt){let bm=null,l=mt,hd='';
  if(qa){const asc=S.tx.filter(t=>t.acc==qa||t.to==qa).sort((a,b)=>a.d.localeCompare(b.d)),m={};let s=0;asc.forEach(t=>{s+=(t.t=='i'||t.to==qa?1:-1)*t.amt;m[t.id]=s});bm=m;l=asc.reverse();
-  hd=`<div class="p">Akun: <b>${esc(A(qa).nama)}</b> · Saldo akhir <b class="${s<0?'e':'i'}">${rp(s)}</b><button class="b g" style="float:right;padding:4px 10px;flex:none" onclick="back()">✕</button><div class="mu">Semua transaksi, dengan saldo setelah tiap transaksi</div></div>`}
+  hd=`<div class="p">Akun: <b>${esc(A(qa).nama)}</b> · Saldo akhir <b class="${s<0?'e':'i'}">${rp(s)}</b><button class="b g" style="float:right;padding:4px 10px;flex:none" onclick="back()">‹ Kembali</button><div class="mu">Semua transaksi, dengan saldo setelah tiap transaksi</div></div>`}
  return hd+(days(l,bm)||'<p class="mu p">Belum ada transaksi.</p>')}
 function vK(mt){const[y,m]=ym.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),g={};mt.forEach(t=>(g[+t.d.slice(8,10)]??=[]).push(t));
  let h='<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="hh">${x}</div>`).join('')+'<div style="border:0"></div>'.repeat(off);
@@ -149,7 +156,7 @@ async function imp(f){if(!f)return;if(!await ask('Impor data','Semua data di sin
  for(let i=0;i<tx.length;i+=500){msg(`⏳ Mengunggah ${Math.min(i+500,tx.length)}/${tx.length}...`);await ck(sb.from('mm_trx').insert(tx.slice(i,i+500)))}
  await loadAll();msg('✅ Impor selesai',3000)}catch(e){msg('❌ Gagal impor: '+(e.message||e),8000)}}
 // ── Form (tambah / edit / salin): baris isian + panel pilihan di bawah (bisa diminimalkan)
-let _p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
+let _pt='tx',_pv='h',_ps=0,_p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
 const dlg=h=>{$('#dlg').innerHTML=`<div class="mod" style="z-index:40;align-items:center"><div style="width:calc(100% - 40px);max-width:340px;border-radius:14px">${h}</div></div>`};
 const note=m=>new Promise(ok=>{window._dk=()=>{$('#dlg').innerHTML='';ok()};dlg(`<p style="margin:2px 0 14px;white-space:pre-line">${esc(m)}</p><div class="btns"><button class="b" onclick="_dk()">OK</button></div>`)});
 const ask=(ti,m,y,danger)=>new Promise(ok=>{window._da=v=>{$('#dlg').innerHTML='';ok(v)};dlg(`<b>${esc(ti)}</b><p class="mu" style="margin:8px 0 4px">${esc(m)}</p><div class="btns" style="flex-direction:column"><button class="b" ${danger?'style="background:var(--ex)"':''} onclick="_da(true)">${esc(y)}</button><button class="b g" onclick="_da(false)">Batal</button></div>`)});
@@ -164,10 +171,11 @@ const LY=[];let pend=0;
 const push=n=>{LY.push(n);history.pushState({l:LY.length},'')};
 const back=()=>{if(LY.length>pend){pend++;history.back()}};
 const closeF=()=>back(),fmtN=n=>Number(n).toLocaleString('id-ID');
-function undo(n){if(n=='form'){_p=null;$('#md').innerHTML=''}else if(n=='mgr'){if(_back){_back=false;fm()}else $('#md').innerHTML=''}else if(n=='me'){if(_direct){_direct=false;$('#md').innerHTML=''}else ml()}else if(n=='acc'){qa=null;draw()}}
+function undo(n){if(n=='form'){_p=null;$('#md').innerHTML=''}else if(n=='mgr'){if(_back){_back=false;fm()}else $('#md').innerHTML=''}else if(n=='me'){if(_direct){_direct=false;$('#md').innerHTML=''}else ml()}else if(n=='acc'){qa=null;T=_pt;V=_pv;draw();scrollTo(0,_ps)}}
 addEventListener('popstate',e=>{pend=Math.max(0,pend-1);const l=(e.state&&e.state.l)||0;while(LY.length>l)undo(LY.pop())});
 try{history.replaceState({l:0},'')}catch(e){}
-function goAcc(id){const had=!!qa;qa=id;T='tx';V='h';if(!had)push('acc');draw()}
+function goAcc(id){if(!qa){_pt=T;_pv=V;_ps=scrollY;push('acc')}qa=id;T='tx';V='h';draw()}
+function navTo(k){if(qa){_pt=k;_ps=0;back();return}T=k;draw()}
 function grps(){const f=_f,m={};if(_p.f=='cat')S.cats.filter(c=>c.t==f.t).forEach(c=>(m[c.nama.split(' › ')[0]]??=[]).push(c));
  else S.acc.filter(a=>!a.h||a.id==f.acc||a.id==f.to).forEach(a=>(m[a.g]??=[]).push(a));return Object.entries(m).map(([n,it])=>({n,it}))}
 const lbl=(x,g)=>_p.f!='cat'?x.nama:x.nama.includes(' › ')?x.nama.split(' › ').slice(1).join(' › '):g.it.length>1?'Umum':x.nama;
@@ -181,7 +189,8 @@ function pnl(){if(!_p)return'';const G=grps(),B=_p.f=='acc'||_p.f=='to'?bal():{}
 const KP=()=>{const k=(l,c='',a=l)=>`<button class="${c}" onclick="kp('${a}')">${l}</button>`;return `<div class="kp">${['7','8','9'].map(x=>k(x)).join('')}${k('⌫','','b')}${['4','5','6'].map(x=>k(x)).join('')}${k('C')}${['1','2','3'].map(x=>k(x)).join('')}${k('000')}${k('0')}${k('00')}${k('Selesai','w2 ok','ok')}</div>`};
 function kp(k){hap();let a=String(_f.amt||'');if(k=='b')a=a.slice(0,-1);else if(k=='C')a='';else if(k=='ok'){_p=null;rd();fm();return}else{a=(a+k).replace(/^0+/,'');if(a.length>13)return}_f.amt=a;$('#av').textContent=a?fmtN(+a):'0'}
 const pg=i=>{_p.o=_p.o==i?-1:i;$('#pn').innerHTML=pnl()};
-const pk=f=>{rd();_pc=false;_p={f,o:-1};fm()};
+function fm(){const sc=$('.fb')?.scrollTop||0;fm0();const nb=$('.fb');if(nb)nb.scrollTop=sc}
+const pk=f=>{rd();_pc=false;_p={f,o:-1};fm();requestAnimationFrame(()=>$('#pn')?.scrollIntoView?.({block:'nearest'}))};
 const tpc=()=>{_pc=!_pc;$('#pn').innerHTML=pnl()};
 function ps(id){const f=_p.f;_pc=false;_f[f]=id;_p=f=='cat'?{f:'acc',o:-1}:f=='acc'&&_f.t=='t'?{f:'to',o:-1}:null;rd();fm()}
 const swp=()=>{rd();[_f.acc,_f.to]=[_f.to,_f.acc];fm()};
@@ -189,7 +198,7 @@ const cp=()=>{rd();$('#dlg').innerHTML=`<div class="mod" style="z-index:30;align
 const cp2=h=>{$('#dlg').innerHTML='';_f.id=null;if(h)_f.d=now();_p=null;fm()};
 function mkr(){rd();_back=true;_direct=false;push('mgr');_k=_p.f=='cat'?'c':'a';_ct=_f.t=='i'?'i':'e';ml()}
 const closeMgr=()=>back();
-function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),tt=f.t=='t',fr=(lb,fld,val,ph)=>`<div class="fr ${_p&&_p.f==fld?'ac':''}" onclick="pk('${fld}')"><label>${lb}</label><div class="fv ${val?'':'ph'}">${val||ph}</div></div>`,
+function fm0(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),tt=f.t=='t',fr=(lb,fld,val,ph)=>`<div class="fr ${_p&&_p.f==fld?'ac':''}" onclick="pk('${fld}')"><label>${lb}</label><div class="fv ${val?'':'ph'}">${val||ph}</div></div>`,
  an=id=>id?esc(A(id).nama):'';
  $('#md').innerHTML=`<div class="fs"><div class="fh"><button onclick="closeF()">‹ Kembali</button><b>${{i:'Pendapatan',e:'Pengeluaran',t:'Transfer'}[f.t]}</b><button onclick="closeF()">✕</button></div>
  <div class="fb"><div class="tabs">${[['i','Pendapatan'],['e','Pengeluaran'],['t','Transfer']].map(([k,l])=>`<button class="${f.t==k?'on':''}" onclick="rd();_f.t='${k}';_f.cat=null;_f.to=null;_p=first('${k}');fm()">${l}</button>`).join('')}</div>
@@ -197,8 +206,8 @@ function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),tt=f.t=='t',fr=(lb,fl
  <div class="fr ${_p&&_p.f=='amt'?'ac':''}" onclick="pk('amt')"><label>Total</label><div class="fv"><span class="mu">Rp</span> <span id="av" style="font-size:18px">${+f.amt?fmtN(+f.amt):'0'}</span></div></div>
  ${tt?`<div class="sw"><div style="flex:1">${fr('Uang keluar','acc',an(f.acc),'Pilih akun')}${fr('Uang masuk','to',an(f.to),'Pilih akun')}</div><button onclick="swp()">⇅</button></div>`:fr('Kategori','cat',f.cat?esc(C(f.cat)):'','Pilih kategori')+fr('Aset','acc',an(f.acc),'Pilih akun')}
  <div class="fr"><label>Catatan</label><input id="fn" value="${esc(f.n)}"></div>
- <div class="ab"><button class="b" onclick="sv()">Simpan</button>${ed?'<button class="b g" onclick="cp()">Salin</button><button class="b d" onclick="del()">Hapus</button>':'<button class="b g" onclick="sv(1)">Lanjutkan</button>'}</div></div>
- <div id="pn" class="pn" style="${_p?'':'display:none'}">${pnl()}</div></div>`}
+ <div class="ab"><button class="b" onclick="sv()">Simpan</button>${ed?'<button class="b g" onclick="cp()">Salin</button><button class="b d" onclick="del()">Hapus</button>':'<button class="b g" onclick="sv(1)">Lanjutkan</button>'}</div>
+ <div id="pn" class="pn" style="${_p?'':'display:none'}">${pnl()}</div></div></div>`}
 async function sv(more){rd();const f=_f;if(!(+f.amt>0))return note('Isi jumlah');if(!f.acc)return note('Pilih akun');if(f.t=='t'&&(!f.to||f.to==f.acc))return note('Pilih akun tujuan yang berbeda');if(f.t!='t'&&!f.cat)return note('Pilih kategori');
  const r={id:f.id||crypto.randomUUID(),d:f.d,t:f.t,amt:+f.amt,acc:f.acc,to:f.to,cat:f.cat,n:f.n},{error}=await sb.from('mm_trx').upsert(toRow(r));if(error)return note('Gagal simpan: '+error.message);
  const i=S.tx.findIndex(x=>x.id==r.id);i<0?S.tx.push(r):S.tx[i]=r;ym=r.d.slice(0,7);try{localStorage.setItem('mm_la',f.acc)}catch(e){}
@@ -223,5 +232,9 @@ async function mse(){const ac=_k=='a',n=$('#xn').value.trim();if(!n)return note(
 async function mde(){const ac=_k=='a',id=_x.id;if(S.tx.some(t=>t.acc==id||t.to==id||t.cat==id))return note(ac?'Akun ini masih punya transaksi, jadi tidak bisa dihapus. Pilih "Sembunyikan" saja.':'Kategori ini masih dipakai transaksi, jadi tidak bisa dihapus.');
  if(!await ask('Hapus '+(_k=='a'?'akun':'kategori'),'"'+_x.nama+'" akan dihapus. Lanjutkan?','Hapus',1))return;const{error}=await sb.from(ac?'mm_akun':'mm_kategori').delete().eq('id',id);if(error)return note('Gagal hapus: '+error.message);
  if(ac)S.acc=S.acc.filter(y=>y.id!=id);else S.cats=S.cats.filter(y=>y.id!=id);back();draw()}
+const TAPSEL='.r[onclick],nav button,.sub button,.gh[onclick],.gc,.gi,.dm>div,.tabs button,.fr[onclick]';
+document.addEventListener('click',e=>{const el=e.target.closest(TAPSEL);if(!el||el._go)return;const it=e.target.closest('button,input,select,textarea,a');if(it&&it!==el)return;
+ e.stopImmediatePropagation();e.preventDefault();if(el.classList.contains('tap'))return;
+ el.classList.add('tap');setTimeout(()=>{el.classList.remove('tap');el._go=1;el.click();delete el._go},130)},true);
 boot();
 </script></body></html>
