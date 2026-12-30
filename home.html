@@ -37,12 +37,12 @@ label{display:block;font-size:12px;color:var(--mu);margin:10px 0 0}
 .ab{display:flex;gap:6px;padding:8px 14px;background:var(--bg)}
 .pn{background:var(--cd);max-height:52vh;overflow:auto;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}.ph{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--ln);color:var(--mu);position:sticky;top:0;z-index:1}.ph button{background:none;border:0;font-size:20px;color:var(--tx);padding:0 8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr)}.gc{padding:16px 6px;text-align:center;border:.5px solid var(--ln);font-size:14px;cursor:pointer}.gc small{display:block;color:var(--mu);line-height:1}.gc.sl,.gi.sl{color:var(--in);font-weight:600}.gl{background:var(--bg)}.gi{padding:14px 20px;border-bottom:1px solid var(--ln);cursor:pointer}
-.gi small{color:var(--mu);font-weight:400}.kp{display:grid;grid-template-columns:repeat(4,1fr)}.kp button{padding:17px 0;font:inherit;font-size:20px;border:.5px solid var(--ln);background:var(--cd);color:var(--tx)}.kp .w2{grid-column:span 2}.kp .ok{background:var(--hd);color:#fff;font-size:16px}</style></head><body>
+.gi small{color:var(--mu);font-weight:400}.kp{display:grid;grid-template-columns:repeat(4,1fr)}.kp button{padding:17px 0;font:inherit;font-size:20px;border:.5px solid var(--ln);background:var(--cd);color:var(--tx)}.kp .w2{grid-column:span 2}.kp .ok{background:var(--hd);color:#fff;font-size:16px}.fb .ab{padding-top:16px;background:none}.ic{background:none;border:0;font-size:20px;padding:6px 10px;color:var(--mu)}.dim{opacity:.5}.z{color:var(--mu)}.dm{position:absolute;right:6px;top:100%;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9;min-width:220px}.dm div{padding:15px 20px;font-size:15px;cursor:pointer}.dm div+div{border-top:1px solid var(--ln)}</style></head><body>
 <div id="ld"></div>
 <div id="lg"><div><h2 style="margin-bottom:4px">💰 Money Manager</h2><p class="mu" style="margin-bottom:10px">Masuk dengan akun yang sama seperti iShop Kredit.</p>
 <label>Email</label><input id="le" type="email" autocomplete="username"><label>Kata sandi</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><p id="lx" class="e" style="margin-top:8px;font-size:13px"></p>
 <div class="btns"><button class="b" onclick="login()">Masuk</button></div></div></div>
-<header id="hd"></header><main id="mm"></main><button class="fab" id="fb" onclick="openForm()">+</button><nav id="nv"></nav><div id="md"></div><div id="dlg"></div>
+<header id="hd"></header><main id="mm"></main><button class="fab" id="fb" onclick="openForm()">+</button><nav id="nv"></nav><div id="md"></div><div id="dlg"></div><label id="hl" style="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const IS_MOBILE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -86,7 +86,7 @@ async function page(tbl,order,n){const pg=Math.ceil(n/1000)||1;return(await Prom
 async function loadAll(){msg('⏳ Memuat data...');try{
  const[a,k,c]=await Promise.all([sb.from('mm_akun').select('*').order('urut'),sb.from('mm_kategori').select('*').order('urut'),sb.from('mm_trx').select('id',{count:'exact',head:true})]);
  if(a.error||k.error||c.error)throw(a.error||k.error||c.error);
- S.acc=a.data.map(x=>({id:x.id,nama:x.nama,g:x.grup||'Lainnya',h:x.sembunyi}));S.cats=k.data.map(x=>({id:x.id,nama:x.nama,t:x.tipe}));
+ S.acc=a.data.map(x=>({id:x.id,nama:x.nama,g:x.grup||'Lainnya',h:x.sembunyi,o:x.urut}));S.cats=k.data.map(x=>({id:x.id,nama:x.nama,t:x.tipe}));
  S.tx=(await page('mm_trx','tgl',c.count)).map(mapT);last=Date.now();msg('');draw()}catch(e){msg('❌ '+(e.message||e)+(/relation|schema/i.test(e.message||'')?' — jalankan mm.sql di Supabase dulu':''),6000)}}
 async function boot(){const{data}=await sb.auth.getSession();if(data.session){$('#lg').style.display='none';await loadAll()}else{$('#lg').style.display='flex';draw()}}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(error){$('#lx').textContent='❌ Email atau kata sandi salah';return}$('#lg').style.display='none';loadAll()}
@@ -95,11 +95,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last&&Dat
 function bal(){const b={};S.acc.forEach(a=>b[a.id]=0);S.tx.forEach(t=>{if(!(t.acc in b))return;if(t.t=='i')b[t.acc]+=t.amt;else if(t.t=='e')b[t.acc]-=t.amt;else{b[t.acc]-=t.amt;if(t.to in b)b[t.to]+=t.amt}});return b}
 const sum=(l,t)=>l.filter(x=>x.t==t).reduce((s,x)=>s+x.amt,0);
 function mv(n){let[y,m]=ym.split('-').map(Number);if(T=='tx'&&V=='b'){y+=n}else{m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}}ym=y+'-'+String(m).padStart(2,'0');sd=null;draw()}
-function draw(){const[y,m]=ym.split('-'),yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.d.startsWith(yr?y:ym)),tt={tx:'',st:'Statistik',ac:'Akun',mo:'Lainnya'}[T];
- $('#hd').innerHTML=(T=='tx'||T=='st'?`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`:`<div class="top"><span>${tt}</span></div>`)+
+function draw(){const[y,m]=ym.split('-'),yr=T=='tx'&&V=='b',mt=S.tx.filter(t=>t.d.startsWith(yr?y:ym)),tt={tx:'',st:'Statistik',ac:'Aset',mo:'Lainnya'}[T];
+ $('#hd').innerHTML=(T=='tx'||T=='st'?`<div class="top"><button onclick="mv(-1)">‹</button><span>${yr?y:BL[m-1].slice(0,3)+' '+y}</span><button onclick="mv(1)">›</button></div>`:`<div class="top"><span>${tt}</span>${T=='ac'?'<button onclick="MN=!MN;draw()">⋮</button>':''}</div>${T=='ac'&&MN?`<div style="position:fixed;inset:0;z-index:8" onclick="MN=false;draw()"></div><div class="dm"><div onclick="mact('add')">Tambah</div><div onclick="mact('vis')">Tampilkan / Sembunyikan</div><div onclick="mact('del')">Hapus</div><div onclick="mact('ord')">Ubah urutan</div></div>`:''}`)+
   (T=='tx'?`<div class="sub">${[['h','Harian'],['k','Kalender'],['b','Bulanan']].map(([k,l])=>`<button class="${V==k?'on':''}" onclick="V='${k}';draw()">${l}</button>`).join('')}</div><div class="sm"><div>Pendapatan<b class="i">${rp(sum(mt,'i'))}</b></div><div>Pengeluaran<b class="e">${rp(sum(mt,'e'))}</b></div><div>Total<b>${rp(sum(mt,'i')-sum(mt,'e'))}</b></div></div>`:'');
  $('#fb').style.display=T=='tx'?'block':'none';
- $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Akun'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';draw()"><span>${ic}</span>${l}</button>`).join('');
+ $('#nv').innerHTML=[['tx','📒','Trans.'],['st','📊','Stats'],['ac','🏦','Aset'],['mo','⋯','Lainnya']].map(([k,ic,l])=>`<button class="${T==k?'on':''}" onclick="T='${k}';draw()"><span>${ic}</span>${l}</button>`).join('');
  $('#mm').innerHTML=T=='tx'?(V=='h'?vH(mt):V=='k'?vK(mt):vB()):T=='st'?vSt(mt):T=='ac'?vAc():vMo();window.scrollTo(0,0)}
 function row(t,bm){const tt=t.t=='t',b=bm&&bm[t.id],dl=bm?(t.t=='i'||t.to==qa?1:-1)*t.amt:0,cls=bm?(dl>0?'i':'e'):t.t;
  return `<div class="r" onclick="openForm('${t.id}')"><div class="c">${esc(tt?'Transfer':C(t.cat))}</div><div class="m"><div>${esc(t.n||(tt?'':'—'))}</div><small>${esc(A(t.acc).nama)}${tt?' → '+esc(A(t.to).nama):''}</small></div><div style="text-align:right"><span class="am ${cls}">${bm&&dl>0?'+':''}${rp(bm?dl:t.amt)}</span>${bm?`<br><small class="mu">Saldo ${rp(b)}</small>`:''}</div></div>`}
@@ -119,16 +119,26 @@ function vSt(mt){const l=mt.filter(t=>t.t==sType),tot=l.reduce((s,t)=>s+t.amt,0)
  ${tot?`<div style="width:170px;height:170px;border-radius:50%;margin:16px auto;background:conic-gradient(${cg});-webkit-mask:radial-gradient(circle 52px,transparent 98%,#000 100%);mask:radial-gradient(circle 52px,transparent 98%,#000 100%)"></div>`:''}<div class="am ${sType}" style="text-align:center;font-size:20px">${rp(tot)}</div></div>`+
  r.map(([n,v],k)=>`<div class="r" style="display:block"><div style="display:flex;justify-content:space-between"><span><span style="color:${COL[k%10]}">●</span> ${esc(n)}</span><span class="am">${rp(v)} <small class="mu">${(v/tot*100).toFixed(0)}%</small></span></div><div class="bar"><i style="width:${v/tot*100}%;background:${COL[k%10]}"></i></div></div>`).join('')||'<p class="mu p">Tidak ada data bulan ini.</p>'}
 let CG={};
-function vAc(){const b=bal(),g={};S.acc.forEach(a=>{if(Math.round(b[a.id]))(g[a.g]??=[]).push(a)});const v=Object.values(b).map(Math.round),as=v.filter(x=>x>0).reduce((s,x)=>s+x,0),ht=v.filter(x=>x<0).reduce((s,x)=>s+x,0);window._gn=Object.keys(g);
+const accRow=a=>({id:a.id,nama:a.nama,grup:a.g,sembunyi:!!a.h,urut:a.o??0}),keep=f=>{const y=scrollY;f();scrollTo(0,y)};
+function vAc(){const b=bal(),g={};S.acc.forEach(a=>{if(!a.h||AM=='vis')(g[a.g]??=[]).push(a)});const v=Object.values(b).map(Math.round),as=v.filter(x=>x>0).reduce((s,x)=>s+x,0),ht=v.filter(x=>x<0).reduce((s,x)=>s+x,0);window._gn=Object.keys(g);
+ const bn={vis:'Ketuk 👁 untuk menampilkan / menyembunyikan akun',del:'Ketuk 🗑 untuk menghapus akun',ord:'Ketuk ▲ ▼ untuk mengubah urutan akun'}[AM],
+ act=a=>AM=='vis'?`<button class="ic" onclick="event.stopPropagation();tgh('${a.id}')">${a.h?'🙈':'👁'}</button>`:AM=='del'?`<button class="ic" onclick="event.stopPropagation();dac('${a.id}')">🗑</button>`:AM=='ord'?`<button class="ic" onclick="event.stopPropagation();mvo('${a.id}',-1)">▲</button><button class="ic" onclick="event.stopPropagation();mvo('${a.id}',1)">▼</button>`:'';
  return `<div class="sm" style="grid-template-columns:repeat(3,1fr)"><div>Aset<b class="i">${rp(as)}</b></div><div>Hutang<b class="e">${rp(ht)}</b></div><div>Total<b>${rp(as+ht)}</b></div></div>`+
- Object.entries(g).map(([n,l],i)=>`<div class="gh" onclick="tg(${i})" style="cursor:pointer"><span>${CG[n]?'▸':'▾'} ${esc(n)}</span><span>${rp(l.reduce((s,a)=>s+b[a.id],0))}</span></div>${CG[n]?'':l.map(a=>`<div class="r" onclick="goAcc('${a.id}')"><div class="m"><div>${esc(a.nama)}</div></div><span class="am ${b[a.id]<0?'e':'i'}">${rp(b[a.id])}</span></div>`).join('')}`).join('')+'<p class="mu p">Ketuk nama grup untuk melipat/membuka. Akun bersaldo nol disembunyikan. Ketuk akun untuk melihat transaksi dan saldo akhirnya.</p>'}
-const tg=i=>{const n=_gn[i],y=scrollY;CG[n]=!CG[n];draw();scrollTo(0,y)};
+ (AM?`<div class="p" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mu">${bn}</span><button class="b" style="flex:none;padding:6px 14px" onclick="AM=null;draw()">Selesai</button></div>`:'')+
+ Object.entries(g).map(([n,l],i)=>`<div class="gh" onclick="tg(${i})" style="cursor:pointer"><span>${CG[n]?'▸':'▾'} ${esc(n)}</span><span>${rp(l.reduce((s,a)=>s+b[a.id],0))}</span></div>${CG[n]?'':l.map(a=>`<div class="r ${a.h?'dim':''}" onclick="${AM?'':`goAcc('${a.id}')`}"><div class="m"><div>${esc(a.nama)}</div></div><span class="am ${Math.round(b[a.id])==0?'z':b[a.id]<0?'e':'i'}">${rp(b[a.id])}</span>${act(a)}</div>`).join('')}`).join('')+'<p class="mu p">Ketuk nama grup untuk melipat/membuka. Ketuk akun untuk melihat transaksi dan saldo akhirnya. Menu ⋮ di kanan atas untuk tambah, sembunyikan, hapus, atau ubah urutan.</p>'}
+const tg=i=>{const n=_gn[i];CG[n]=!CG[n];keep(draw)};
+function mact(k){MN=false;if(k=='add'){_k='a';_direct=true;me()}else{AM=AM==k?null:k;draw()}}
+async function tgh(id){const a=S.acc.find(x=>x.id==id);a.h=!a.h;const{error}=await sb.from('mm_akun').upsert(accRow(a));if(error){a.h=!a.h;await note('Gagal menyimpan: '+error.message)}keep(draw)}
+async function dac(id){const a=S.acc.find(x=>x.id==id);if(S.tx.some(t=>t.acc==id||t.to==id))return note('Akun "'+a.nama+'" masih punya transaksi, jadi tidak bisa dihapus. Gunakan Tampilkan / Sembunyikan.');
+ if(!await ask('Hapus akun','"'+a.nama+'" akan dihapus. Lanjutkan?','Hapus',1))return;const{error}=await sb.from('mm_akun').delete().eq('id',id);if(error)return note('Gagal hapus: '+error.message);S.acc=S.acc.filter(x=>x.id!=id);keep(draw)}
+async function mvo(id,d){const a=S.acc.find(x=>x.id==id),gm=S.acc.filter(x=>x.g==a.g&&!x.h),j=gm.indexOf(a)+d,c=gm[j];if(!c)return;[a.o,c.o]=[c.o,a.o];S.acc.sort((x,y)=>x.o-y.o);keep(draw);
+ const{error}=await sb.from('mm_akun').upsert([accRow(a),accRow(c)]);if(error){[a.o,c.o]=[c.o,a.o];S.acc.sort((x,y)=>x.o-y.o);keep(draw);note('Gagal menyimpan urutan: '+error.message)}}
 async function vMoMail(){const{data}=await sb.auth.getUser();const e=$('#em');if(e)e.textContent=data.user?.email||''}
 function vMo(){vMoMail();return `<div class="p"><b>Akun login</b><p class="mu" id="em">…</p><div class="btns"><a class="b g" href="index.html" style="text-decoration:none;text-align:center">⌂ Menu</a><button class="b g" onclick="loadAll()">⟳ Muat ulang</button><button class="b d" onclick="logout()">Keluar</button></div></div>
- <div class="p"><b>Pengaturan</b><div class="btns"><button class="b g" onclick="mgr('a')">🏦 Kelola akun</button><button class="b g" onclick="mgr('c')">🏷️ Kelola kategori</button></div></div>
+ <div class="p"><b>Pengaturan</b><div class="btns"><button class="b g" onclick="mgr('a')">🏦 Kelola akun</button><button class="b g" onclick="mgr('c')">🏷️ Kelola kategori</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" style="width:auto;margin:0" ${HAP?'checked':''} onchange="HAP=this.checked;try{localStorage.setItem('mm_hap',HAP?'1':'0')}catch(e){};hap()"> Getar saat mengetik nominal</label></div>
  <div class="p"><b>Impor dari Realbyte</b><p class="mu" style="margin:6px 0">Pilih file .mmbak terbaru. <b>Semua data di sini akan diganti</b> dengan isi file itu. Perlu internet.</p><input type="file" accept=".mmbak" onchange="imp(this.files[0])"></div>
  <div class="p mu">${S.tx.length.toLocaleString('id-ID')} transaksi · ${S.acc.length} akun · ${S.cats.length} kategori</div>`}
-async function imp(f){if(!f||!confirm('Ganti SEMUA data dengan isi file ini?'))return;try{msg('⏳ Membaca file...');
+async function imp(f){if(!f)return;if(!await ask('Impor data','Semua data di sini akan diganti dengan isi file ini. Lanjutkan?','Ganti semua',1))return;try{msg('⏳ Membaca file...');
  if(!window.initSqlJs)await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js';s.onload=ok;s.onerror=()=>er('gagal memuat pembaca file');document.head.appendChild(s)});
  const SQL=await initSqlJs({locateFile:x=>'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'+x}),R=convert(new SQL.Database(new Uint8Array(await f.arrayBuffer()))),id=()=>crypto.randomUUID(),am={},cm={};
  const ak=R.acc.map((a,i)=>({id:am[a.id]=id(),nama:a.name,grup:a.g,urut:i,sembunyi:!!a.h})),kt=R.cats.map((c,i)=>({id:cm[c.t+c.id]=id(),nama:c.name,tipe:c.t,urut:i}));
@@ -139,17 +149,22 @@ async function imp(f){if(!f||!confirm('Ganti SEMUA data dengan isi file ini?'))r
  for(let i=0;i<tx.length;i+=500){msg(`⏳ Mengunggah ${Math.min(i+500,tx.length)}/${tx.length}...`);await ck(sb.from('mm_trx').insert(tx.slice(i,i+500)))}
  await loadAll();msg('✅ Impor selesai',3000)}catch(e){msg('❌ Gagal impor: '+(e.message||e),8000)}}
 // ── Form (tambah / edit / salin): baris isian + panel pilihan di bawah (bisa diminimalkan)
-let _p=null,_back=false,_pc=false;
+let _p=null,_back=false,_pc=false,_direct=false,AM=null,MN=false;
+const dlg=h=>{$('#dlg').innerHTML=`<div class="mod" style="z-index:40;align-items:center"><div style="width:calc(100% - 40px);max-width:340px;border-radius:14px">${h}</div></div>`};
+const note=m=>new Promise(ok=>{window._dk=()=>{$('#dlg').innerHTML='';ok()};dlg(`<p style="margin:2px 0 14px;white-space:pre-line">${esc(m)}</p><div class="btns"><button class="b" onclick="_dk()">OK</button></div>`)});
+const ask=(ti,m,y,danger)=>new Promise(ok=>{window._da=v=>{$('#dlg').innerHTML='';ok(v)};dlg(`<b>${esc(ti)}</b><p class="mu" style="margin:8px 0 4px">${esc(m)}</p><div class="btns" style="flex-direction:column"><button class="b" ${danger?'style="background:var(--ex)"':''} onclick="_da(true)">${esc(y)}</button><button class="b g" onclick="_da(false)">Batal</button></div>`)});
+let HAP=true;try{HAP=localStorage.getItem('mm_hap')!='0'}catch(e){}
+const hap=()=>{if(!HAP)return;if(navigator.vibrate)navigator.vibrate(12);else{const l=$('#hl');l&&l.click()}};
 const lastAcc=()=>{let a='';try{a=localStorage.getItem('mm_la')||''}catch(e){}return S.acc.some(x=>x.id==a)?a:''};
 const first=t=>({f:t=='t'?'acc':'cat',o:-1});
-function openForm(id,copy){if(!S.acc.length)return alert('Belum ada akun. Buka Lainnya → Kelola akun untuk menambah akun, atau impor file Realbyte.');
+function openForm(id,copy){if(!S.acc.length)return note('Belum ada akun. Buka Lainnya → Kelola akun untuk menambah akun, atau impor file Realbyte.');
  const o=S.tx.find(x=>x.id==id),f=o?{...o}:{t:'e',d:now(),amt:'',acc:lastAcc(),n:''};if(copy){f.id=null;f.d=now()}window._f=f;_p=o?null:first(f.t);push('form');fm()}
 const rd=()=>{const g=i=>$(i)?.value;if(g('#fd'))_f.d=g('#fd');if($('#fn'))_f.n=g('#fn')};
 const LY=[];let pend=0;
 const push=n=>{LY.push(n);history.pushState({l:LY.length},'')};
 const back=()=>{if(LY.length>pend){pend++;history.back()}};
 const closeF=()=>back(),fmtN=n=>Number(n).toLocaleString('id-ID');
-function undo(n){if(n=='form'){_p=null;$('#md').innerHTML=''}else if(n=='mgr'){if(_back){_back=false;fm()}else $('#md').innerHTML=''}else if(n=='me')ml();else if(n=='acc'){qa=null;draw()}}
+function undo(n){if(n=='form'){_p=null;$('#md').innerHTML=''}else if(n=='mgr'){if(_back){_back=false;fm()}else $('#md').innerHTML=''}else if(n=='me'){if(_direct){_direct=false;$('#md').innerHTML=''}else ml()}else if(n=='acc'){qa=null;draw()}}
 addEventListener('popstate',e=>{pend=Math.max(0,pend-1);const l=(e.state&&e.state.l)||0;while(LY.length>l)undo(LY.pop())});
 try{history.replaceState({l:0},'')}catch(e){}
 function goAcc(id){const had=!!qa;qa=id;T='tx';V='h';if(!had)push('acc');draw()}
@@ -164,7 +179,7 @@ function pnl(){if(!_p)return'';const G=grps(),B=_p.f=='acc'||_p.f=='to'?bal():{}
   const g=G[_p.o];if(g&&_p.o>=i&&_p.o<i+3&&!one(g))h+=`<div class="gl">${g.it.map(x=>`<div class="gi ${x.id==sel?'sl':''}" onclick="ps('${x.id}')">${esc(lbl(x,g))}${_p.f!='cat'?`<small style="float:right">${rp(B[x.id])}</small>`:''}</div>`).join('')}</div>`}
  return h}
 const KP=()=>{const k=(l,c='',a=l)=>`<button class="${c}" onclick="kp('${a}')">${l}</button>`;return `<div class="kp">${['7','8','9'].map(x=>k(x)).join('')}${k('⌫','','b')}${['4','5','6'].map(x=>k(x)).join('')}${k('C')}${['1','2','3'].map(x=>k(x)).join('')}${k('000')}${k('0')}${k('00')}${k('Selesai','w2 ok','ok')}</div>`};
-function kp(k){let a=String(_f.amt||'');if(k=='b')a=a.slice(0,-1);else if(k=='C')a='';else if(k=='ok'){_p=null;rd();fm();return}else{a=(a+k).replace(/^0+/,'');if(a.length>13)return}_f.amt=a;$('#av').textContent=a?fmtN(+a):'0'}
+function kp(k){hap();let a=String(_f.amt||'');if(k=='b')a=a.slice(0,-1);else if(k=='C')a='';else if(k=='ok'){_p=null;rd();fm();return}else{a=(a+k).replace(/^0+/,'');if(a.length>13)return}_f.amt=a;$('#av').textContent=a?fmtN(+a):'0'}
 const pg=i=>{_p.o=_p.o==i?-1:i;$('#pn').innerHTML=pnl()};
 const pk=f=>{rd();_pc=false;_p={f,o:-1};fm()};
 const tpc=()=>{_pc=!_pc;$('#pn').innerHTML=pnl()};
@@ -172,7 +187,7 @@ function ps(id){const f=_p.f;_pc=false;_f[f]=id;_p=f=='cat'?{f:'acc',o:-1}:f=='a
 const swp=()=>{rd();[_f.acc,_f.to]=[_f.to,_f.acc];fm()};
 const cp=()=>{rd();$('#dlg').innerHTML=`<div class="mod" style="z-index:30;align-items:center"><div style="width:calc(100% - 40px);max-width:340px;border-radius:14px"><b>Salin transaksi</b><p class="mu" style="margin:8px 0 4px">Salin dengan tanggal hari ini atau tanggal entri?</p><div class="btns" style="flex-direction:column"><button class="b" onclick="cp2(1)">Tanggal hari ini</button><button class="b g" onclick="cp2(0)">Tanggal entri</button><button class="b g" onclick="$('#dlg').innerHTML=''">Batal</button></div></div></div>`};
 const cp2=h=>{$('#dlg').innerHTML='';_f.id=null;if(h)_f.d=now();_p=null;fm()};
-function mkr(){rd();_back=true;push('mgr');_k=_p.f=='cat'?'c':'a';_ct=_f.t=='i'?'i':'e';ml()}
+function mkr(){rd();_back=true;_direct=false;push('mgr');_k=_p.f=='cat'?'c':'a';_ct=_f.t=='i'?'i':'e';ml()}
 const closeMgr=()=>back();
 function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),tt=f.t=='t',fr=(lb,fld,val,ph)=>`<div class="fr ${_p&&_p.f==fld?'ac':''}" onclick="pk('${fld}')"><label>${lb}</label><div class="fv ${val?'':'ph'}">${val||ph}</div></div>`,
  an=id=>id?esc(A(id).nama):'';
@@ -181,17 +196,17 @@ function fm(){const f=_f,ed=f.id&&S.tx.some(x=>x.id==f.id),tt=f.t=='t',fr=(lb,fl
  <div class="fr"><label>Tanggal</label><input type="datetime-local" id="fd" value="${f.d}"></div>
  <div class="fr ${_p&&_p.f=='amt'?'ac':''}" onclick="pk('amt')"><label>Total</label><div class="fv"><span class="mu">Rp</span> <span id="av" style="font-size:18px">${+f.amt?fmtN(+f.amt):'0'}</span></div></div>
  ${tt?`<div class="sw"><div style="flex:1">${fr('Uang keluar','acc',an(f.acc),'Pilih akun')}${fr('Uang masuk','to',an(f.to),'Pilih akun')}</div><button onclick="swp()">⇅</button></div>`:fr('Kategori','cat',f.cat?esc(C(f.cat)):'','Pilih kategori')+fr('Aset','acc',an(f.acc),'Pilih akun')}
- <div class="fr"><label>Catatan</label><input id="fn" value="${esc(f.n)}"></div></div>
- <div class="ab"><button class="b" onclick="sv()">Simpan</button>${ed?'<button class="b g" onclick="cp()">Salin</button><button class="b d" onclick="del()">Hapus</button>':'<button class="b g" onclick="sv(1)">Lanjutkan</button>'}</div>
+ <div class="fr"><label>Catatan</label><input id="fn" value="${esc(f.n)}"></div>
+ <div class="ab"><button class="b" onclick="sv()">Simpan</button>${ed?'<button class="b g" onclick="cp()">Salin</button><button class="b d" onclick="del()">Hapus</button>':'<button class="b g" onclick="sv(1)">Lanjutkan</button>'}</div></div>
  <div id="pn" class="pn" style="${_p?'':'display:none'}">${pnl()}</div></div>`}
-async function sv(more){rd();const f=_f;if(!(+f.amt>0))return alert('Isi jumlah');if(!f.acc)return alert('Pilih akun');if(f.t=='t'&&(!f.to||f.to==f.acc))return alert('Pilih akun tujuan yang berbeda');if(f.t!='t'&&!f.cat)return alert('Pilih kategori');
- const r={id:f.id||crypto.randomUUID(),d:f.d,t:f.t,amt:+f.amt,acc:f.acc,to:f.to,cat:f.cat,n:f.n},{error}=await sb.from('mm_trx').upsert(toRow(r));if(error)return alert('Gagal simpan: '+error.message);
+async function sv(more){rd();const f=_f;if(!(+f.amt>0))return note('Isi jumlah');if(!f.acc)return note('Pilih akun');if(f.t=='t'&&(!f.to||f.to==f.acc))return note('Pilih akun tujuan yang berbeda');if(f.t!='t'&&!f.cat)return note('Pilih kategori');
+ const r={id:f.id||crypto.randomUUID(),d:f.d,t:f.t,amt:+f.amt,acc:f.acc,to:f.to,cat:f.cat,n:f.n},{error}=await sb.from('mm_trx').upsert(toRow(r));if(error)return note('Gagal simpan: '+error.message);
  const i=S.tx.findIndex(x=>x.id==r.id);i<0?S.tx.push(r):S.tx[i]=r;ym=r.d.slice(0,7);try{localStorage.setItem('mm_la',f.acc)}catch(e){}
  if(more){_f={t:f.t,d:f.d,amt:'',acc:f.acc,n:''};_p=first(f.t);draw();fm()}else{closeF();draw()}}
-async function del(){if(!confirm('Hapus transaksi ini?'))return;const{error}=await sb.from('mm_trx').delete().eq('id',_f.id);if(error)return alert('Gagal hapus: '+error.message);S.tx=S.tx.filter(x=>x.id!=_f.id);closeF();draw()}
+async function del(){if(!await ask('Hapus transaksi','Transaksi ini akan dihapus. Lanjutkan?','Hapus',1))return;const{error}=await sb.from('mm_trx').delete().eq('id',_f.id);if(error)return note('Gagal hapus: '+error.message);S.tx=S.tx.filter(x=>x.id!=_f.id);closeF();draw()}
 // ── Kelola akun & kategori
 let _k='a',_ct='e',_x={};
-function mgr(k){_k=k;push('mgr');ml()}
+function mgr(k){_k=k;_direct=false;push('mgr');ml()}
 function ml(){const ac=_k=='a',l=ac?S.acc:S.cats.filter(c=>c.t==_ct);
  $('#md').innerHTML=`<div class="mod" onclick="if(event.target==this)closeMgr()"><div><b>${ac?'Kelola akun':'Kelola kategori'}</b>${ac?'':`<div class="seg" style="margin:8px 0"><button class="${_ct=='e'?'on e':''}" onclick="_ct='e';ml()">Pengeluaran</button><button class="${_ct=='i'?'on i':''}" onclick="_ct='i';ml()">Pendapatan</button></div>`}
  <div style="margin:8px -14px">${l.map(x=>`<div class="r" onclick="me('${x.id}')"><div class="m"><div>${esc(x.nama)}</div>${ac?`<small>${esc(x.g)}${x.h?' · disembunyikan':''}</small>`:''}</div><span class="mu">Ubah ›</span></div>`).join('')||'<p class="mu p">Belum ada.</p>'}</div>
@@ -200,13 +215,13 @@ function me(id){const ac=_k=='a',x=(ac?S.acc:S.cats).find(y=>y.id==id)||{};_x={.
  $('#md').innerHTML=`<div class="mod" onclick="if(event.target==this)closeMgr()"><div><b>${id?'Ubah':'Tambah'} ${ac?'akun':'kategori'}</b><label>Nama</label><input id="xn" value="${esc(x.nama)}">
  ${ac?`<label>Grup</label><input id="xg" list="gl" value="${esc(x.g||'')}" placeholder="mis. Tabungan, Cash"><datalist id="gl">${[...new Set(S.acc.map(a=>a.g))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist><label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="xh" style="width:auto" ${x.h?'checked':''}> Sembunyikan dari pilihan akun</label>`:''}
  <div class="btns"><button class="b" onclick="mse()">Simpan</button><button class="b g" onclick="back()">Batal</button>${id?'<button class="b d" onclick="mde()">Hapus</button>':''}</div></div></div>`}
-async function mse(){const ac=_k=='a',n=$('#xn').value.trim();if(!n)return alert('Isi nama');const isNew=!_x.id,id=_x.id||crypto.randomUUID();let obj,row;
- if(ac){obj={id,nama:n,g:$('#xg').value.trim()||'Lainnya',h:$('#xh').checked};row={id,nama:n,grup:obj.g,sembunyi:obj.h,urut:isNew?S.acc.length:undefined}}
+async function mse(){const ac=_k=='a',n=$('#xn').value.trim();if(!n)return note('Isi nama');const isNew=!_x.id,id=_x.id||crypto.randomUUID();let obj,row;
+ if(ac){obj={id,nama:n,g:$('#xg').value.trim()||'Lainnya',h:$('#xh').checked,o:isNew?Math.max(-1,...S.acc.map(a=>a.o||0))+1:_x.o};row={id,nama:n,grup:obj.g,sembunyi:obj.h,urut:isNew?obj.o:undefined}}
  else{obj={id,nama:n,t:_x.t||_ct};row={id,nama:n,tipe:obj.t,urut:isNew?S.cats.length:undefined}}
- const{error}=await sb.from(ac?'mm_akun':'mm_kategori').upsert(row);if(error)return alert('Gagal simpan: '+error.message);
+ const{error}=await sb.from(ac?'mm_akun':'mm_kategori').upsert(row);if(error)return note('Gagal simpan: '+error.message);
  const L=ac?S.acc:S.cats,i=L.findIndex(y=>y.id==id);i<0?L.push(obj):L[i]=obj;back();draw()}
-async function mde(){const ac=_k=='a',id=_x.id;if(S.tx.some(t=>t.acc==id||t.to==id||t.cat==id))return alert(ac?'Akun ini masih punya transaksi, jadi tidak bisa dihapus. Pilih "Sembunyikan" saja.':'Kategori ini masih dipakai transaksi, jadi tidak bisa dihapus.');
- if(!confirm('Hapus '+_x.nama+'?'))return;const{error}=await sb.from(ac?'mm_akun':'mm_kategori').delete().eq('id',id);if(error)return alert('Gagal hapus: '+error.message);
+async function mde(){const ac=_k=='a',id=_x.id;if(S.tx.some(t=>t.acc==id||t.to==id||t.cat==id))return note(ac?'Akun ini masih punya transaksi, jadi tidak bisa dihapus. Pilih "Sembunyikan" saja.':'Kategori ini masih dipakai transaksi, jadi tidak bisa dihapus.');
+ if(!await ask('Hapus '+(_k=='a'?'akun':'kategori'),'"'+_x.nama+'" akan dihapus. Lanjutkan?','Hapus',1))return;const{error}=await sb.from(ac?'mm_akun':'mm_kategori').delete().eq('id',id);if(error)return note('Gagal hapus: '+error.message);
  if(ac)S.acc=S.acc.filter(y=>y.id!=id);else S.cats=S.cats.filter(y=>y.id!=id);back();draw()}
 boot();
 </script></body></html>
